@@ -1,0 +1,55 @@
+## .NET / Visual Studio
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Ll]og/
+[Ll]ogs/
+
+## NuGet
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nupkg
+**/packages/repositories.config
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## Build results
+[Dd]ebugPublic/
+[Rr]eleases/
+*.[Cc]ache
+!?*.[Cc]ache/
+*.dll
+*.exe
+!tools/**
+
+## BenchmarkDotNet
+BenchmarkDotNet.Artifacts/
+
+## JetBrains Rider
+.idea/
+*.sln.iml
+
+## User-specific
+*.rsuser
+*.DotSettings.user
+
+## Claude Code
+.claude/
+
+## OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

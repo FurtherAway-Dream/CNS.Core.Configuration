@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net462;net8.0</TargetFrameworks>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Chase.Core.Configuration.Bootstrapper</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Chase.Core.Configuration\Chase.Core.Configuration.csproj" />
+    <ProjectReference Include="..\Chase.Core.Configuration.Base\Chase.Core.Configuration.Base.csproj" />
+    <ProjectReference Include="..\Chase.Core.Configuration.Recipe\Chase.Core.Configuration.Recipe.csproj" />
+    <ProjectReference Include="..\Chase.Core.Configuration.System\Chase.Core.Configuration.System.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="System.Threading.Tasks.Extensions" Version="4.5.4" />
+  </ItemGroup>
+</Project>

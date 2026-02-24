@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Chase.Core.Configuration.Demo.Views"
+        x:Class="Chase.Core.Configuration.Demo.Views.MainWindow"
+        Title="Chase Configuration Demo"
+        Width="1000" Height="700"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <!-- 顶部标题栏 -->
+        <Border DockPanel.Dock="Top" Padding="16,8" Background="#1677FF">
+            <TextBlock Text="Chase.Core.Configuration Demo" FontSize="18" FontWeight="Bold"
+                       Foreground="White" />
+        </Border>
+
+        <!-- TabControl 导航 -->
+        <TabControl Margin="8">
+            <TabItem Header="System Config">
+                <views:SystemConfigView />
+            </TabItem>
+            <TabItem Header="Base Config">
+                <views:BaseConfigView />
+            </TabItem>
+            <TabItem Header="Recipe Config">
+                <views:RecipeConfigView />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

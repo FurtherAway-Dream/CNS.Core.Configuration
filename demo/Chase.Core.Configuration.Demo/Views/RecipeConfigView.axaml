@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Chase.Core.Configuration.Demo.ViewModels"
+             x:Class="Chase.Core.Configuration.Demo.Views.RecipeConfigView">
+    <UserControl.DataContext>
+        <vm:RecipeConfigViewModel />
+    </UserControl.DataContext>
+    <ScrollViewer>
+        <StackPanel Spacing="12" Margin="16">
+            <TextBlock Text="Recipe Configuration (Product-Level)" FontSize="20" FontWeight="Bold" />
+            <TextBlock Text="产品级配置，按产品/批次切换，IConfigure 集合容器" Opacity="0.7" />
+
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Inspection Recipe" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,4">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Threshold:" VerticalAlignment="Center" />
+                        <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding Threshold}"
+                                       Minimum="0" Maximum="1" Increment="0.01" FormatString="F3" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Exposure (us):" VerticalAlignment="Center" />
+                        <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding ExposureTime}"
+                                       Minimum="100" Maximum="50000" Increment="100" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Algorithm:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AlgorithmName}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Auto Focus:" VerticalAlignment="Center" />
+                        <ToggleSwitch Grid.Row="3" Grid.Column="1" IsChecked="{Binding EnableAutoFocus}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Recipe Management" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox Text="{Binding RecipeName}" Watermark="Recipe name" Width="200" />
+                        <Button Content="Save As" Command="{Binding SaveAsCommand}" />
+                        <Button Content="Load" Command="{Binding LoadCommand}" />
+                        <Button Content="Restore Default" Command="{Binding RestoreDefaultCommand}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding StatusText}" Opacity="0.7" />
+                </StackPanel>
+            </Border>
+
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Available Recipes" FontWeight="SemiBold" />
+                    <ListBox ItemsSource="{Binding RecipeList}" SelectedItem="{Binding SelectedRecipe}"
+                             Height="120">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Button Content="Switch to Selected" Command="{Binding SwitchCommand}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Chase.Core.Configuration.Demo.ViewModels"
+             x:Class="Chase.Core.Configuration.Demo.Views.BaseConfigView">
+    <UserControl.DataContext>
+        <vm:BaseConfigViewModel />
+    </UserControl.DataContext>
+    <ScrollViewer>
+        <StackPanel Spacing="12" Margin="16">
+            <TextBlock Text="Base Configuration (Device-Level)" FontSize="20" FontWeight="Bold" />
+            <TextBlock Text="设备级配置，IConfigure 集合容器，不随产品切换" Opacity="0.7" />
+
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Axis Configuration" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,4">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Speed (mm/s):" VerticalAlignment="Center" />
+                        <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding Speed}"
+                                       Minimum="0" Maximum="2000" Increment="10" FormatString="F1" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Acceleration (mm/s²):" VerticalAlignment="Center" />
+                        <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Acceleration}"
+                                       Minimum="0" Maximum="5000" Increment="50" FormatString="F1" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Soft Limit Min (mm):" VerticalAlignment="Center" />
+                        <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding SoftLimitMin}"
+                                       Minimum="-10000" Maximum="0" Increment="100" FormatString="F1" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Soft Limit Max (mm):" VerticalAlignment="Center" />
+                        <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding SoftLimitMax}"
+                                       Minimum="0" Maximum="10000" Increment="100" FormatString="F1" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Save" Command="{Binding SaveCommand}" />
+                <Button Content="Load" Command="{Binding LoadCommand}" />
+                <Button Content="Restore Default" Command="{Binding RestoreDefaultCommand}" />
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Opacity="0.7" />
+            </StackPanel>
+
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Serialized JSON Preview" FontWeight="SemiBold" />
+                    <TextBox Text="{Binding JsonPreview}" IsReadOnly="True" Height="200"
+                             AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
