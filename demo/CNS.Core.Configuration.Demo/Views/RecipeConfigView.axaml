@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CNS.Core.Configuration.Demo.ViewModels"
+             x:Class="CNS.Core.Configuration.Demo.Views.RecipeConfigView"
+             x:DataType="vm:RecipeConfigViewModel">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="16">
+        <!-- 顶部工具栏 -->
+        <Border Padding="8" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox Text="{Binding FilterText}" Watermark="筛选配方..." Width="160" />
+                <Button Content="筛选" Command="{Binding FilterCommand}" />
+                <Button Content="刷新" Command="{Binding RefreshListCommand}" />
+                <Separator />
+                <Button Content="保存配方" Command="{Binding SaveRecipeCommand}" />
+                <Button Content="删除配方" Command="{Binding DeleteRecipeCommand}" />
+                <Button Content="拷贝配方" Command="{Binding CopyRecipeCommand}" />
+                <Button Content="导出配方" Command="{Binding ExportRecipeCommand}" />
+                <Button Content="导入配方" Command="{Binding ImportRecipeCommand}" />
+                <Button Content="恢复默认" Command="{Binding RestoreDefaultCommand}" />
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Opacity="0.8" />
+            </StackPanel>
+        </Border>
+
+        <!-- 创建/重命名配方区域 -->
+        <Border Grid.Row="1" Margin="0,8,0,0" Padding="8" CornerRadius="8"
+                Background="{DynamicResource SemiColorFillQuaternary}">
+            <Grid ColumnDefinitions="*,Auto">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,0">
+                        <TextBlock Text="名称:" VerticalAlignment="Center" />
+                        <TextBox Text="{Binding NewRecipeName}" Width="140" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,0">
+                        <TextBlock Text="描述:" VerticalAlignment="Center" />
+                        <TextBox Text="{Binding NewRecipeDescription}" Width="140" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,0">
+                        <TextBlock Text="版本:" VerticalAlignment="Center" />
+                        <TextBox Text="{Binding NewRecipeVersion}" Width="60" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,0">
+                        <TextBlock Text="分类:" VerticalAlignment="Center" />
+                        <TextBox Text="{Binding NewRecipeCategory}" Width="80" />
+                    </StackPanel>
+                </WrapPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button Content="创建配方" Command="{Binding CreateRecipeCommand}" />
+                    <Button Content="重命名" Command="{Binding RenameRecipeCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 三列主体 -->
+        <Grid Grid.Row="2" ColumnDefinitions="220,340,*" Margin="0,12,0,0">
+            <!-- 配方列表 -->
+            <Border Grid.Column="0" Padding="12" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="配方列表" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <ListBox ItemsSource="{Binding RecipeList}" SelectedItem="{Binding SelectedRecipe}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding DisplayName}" FontWeight="Medium" />
+                                    <TextBlock Text="{Binding Category, StringFormat='[{0}]'}"
+                                               FontSize="11" Opacity="0.6" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- 配方对象树 -->
+            <Border Grid.Column="1" Margin="12,0,0,0" Padding="12" CornerRadius="8"
+                    Background="{DynamicResource SemiColorFillQuaternary}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="配方对象树" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <TreeView ItemsSource="{Binding RecipeTreeNodes}"
+                              SelectedItem="{Binding SelectedNode, Mode=TwoWay}">
+                        <TreeView.ItemTemplate>
+                            <TreeDataTemplate ItemsSource="{Binding Children}">
+                                <TextBlock Text="{Binding DisplayName}" />
+                            </TreeDataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+                </DockPanel>
+            </Border>
+
+            <!-- 右侧：属性表格 + 修改历史 -->
+            <Grid Grid.Column="2" Margin="12,0,0,0" RowDefinitions="*,Auto,*">
+                <Border Padding="12" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8">
+                            <TextBlock Text="属性表格" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding SelectedObjectTypeName, StringFormat='当前对象: {0}'}"
+                                       Opacity="0.7" />
+                        </StackPanel>
+                        <DataGrid ItemsSource="{Binding PropertyGridItems}" AutoGenerateColumns="False"
+                                  CanUserSortColumns="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="属性" Binding="{Binding Name}" IsReadOnly="True"
+                                                    Width="2*" />
+                                <DataGridTextColumn Header="类型" Binding="{Binding TypeName}" IsReadOnly="True"
+                                                    Width="*" />
+                                <DataGridTextColumn Header="值" Binding="{Binding Value, Mode=TwoWay}" Width="2*" />
+                                <DataGridTextColumn Header="错误" Binding="{Binding Error}" IsReadOnly="True"
+                                                    Width="2*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+
+                <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" />
+
+                <!-- 参数修改历史 -->
+                <Border Grid.Row="2" Padding="12" CornerRadius="8"
+                        Background="{DynamicResource SemiColorFillQuaternary}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                            <TextBlock Text="参数修改历史" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button Content="查看历史" Command="{Binding ViewHistoryCommand}" />
+                        </StackPanel>
+                        <DataGrid ItemsSource="{Binding HistoryEntries}" AutoGenerateColumns="False"
+                                  CanUserSortColumns="True" IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="时间" Binding="{Binding Timestamp}" Width="160" />
+                                <DataGridTextColumn Header="操作" Binding="{Binding Action}" Width="80" />
+                                <DataGridTextColumn Header="配方" Binding="{Binding RecipeId}" Width="100" />
+                                <DataGridTextColumn Header="用户" Binding="{Binding User}" Width="80" />
+                                <DataGridTextColumn Header="详情" Binding="{Binding Details}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
