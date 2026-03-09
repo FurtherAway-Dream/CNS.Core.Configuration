@@ -1,8 +1,14 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:CNS.Core.Configuration.Demo.ViewModels"
+             xmlns:abstractions="using:CNS.Core.Configuration.Abstractions"
+             xmlns:converters="using:CNS.Core.Configuration.Demo.Converters"
+             xmlns:pgc="clr-namespace:Avalonia.PropertyGrid.Controls;assembly=Avalonia.PropertyGrid"
              x:Class="CNS.Core.Configuration.Demo.Views.RecipeConfigView"
              x:DataType="vm:RecipeConfigViewModel">
+    <UserControl.Resources>
+        <converters:ConfigureChildrenConverter x:Key="ConfigureChildrenConverter" />
+    </UserControl.Resources>
     <Grid RowDefinitions="Auto,Auto,*" Margin="16">
         <!-- 顶部工具栏 -->
         <Border Padding="8" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
@@ -16,7 +22,11 @@
                 <Button Content="拷贝配方" Command="{Binding CopyRecipeCommand}" />
                 <Button Content="导出配方" Command="{Binding ExportRecipeCommand}" />
                 <Button Content="导入配方" Command="{Binding ImportRecipeCommand}" />
+                <Button Content="查看历史" Command="{Binding ViewHistoryCommand}" />
                 <Button Content="恢复默认" Command="{Binding RestoreDefaultCommand}" />
+                <Separator />
+                <Button Content="撤销" Command="{Binding UndoCommand}" />
+                <Button Content="重做" Command="{Binding RedoCommand}" />
                 <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Opacity="0.8" />
             </StackPanel>
         </Border>
@@ -75,11 +85,13 @@
                     Background="{DynamicResource SemiColorFillQuaternary}">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="配方对象树" FontWeight="SemiBold" Margin="0,0,0,8" />
-                    <TreeView ItemsSource="{Binding RecipeTreeNodes}"
-                              SelectedItem="{Binding SelectedNode, Mode=TwoWay}">
+                    <TreeView x:Name="RecipeSectionsTree"
+                              ItemsSource="{Binding RecipeSections}"
+                              SelectedItem="{Binding SelectedSection, Mode=TwoWay}">
                         <TreeView.ItemTemplate>
-                            <TreeDataTemplate ItemsSource="{Binding Children}">
-                                <TextBlock Text="{Binding DisplayName}" />
+                            <TreeDataTemplate x:DataType="abstractions:IConfigure"
+                                              ItemsSource="{Binding ., Converter={StaticResource ConfigureChildrenConverter}}">
+                                <TextBlock Text="{Binding Name}" />
                             </TreeDataTemplate>
                         </TreeView.ItemTemplate>
                     </TreeView>
@@ -87,7 +99,7 @@
             </Border>
 
             <!-- 右侧：属性表格 + 修改历史 -->
-            <Grid Grid.Column="2" Margin="12,0,0,0" RowDefinitions="*,Auto,*">
+            <Grid Grid.Column="2" Margin="12,0,0,0" RowDefinitions="*,Auto">
                 <Border Padding="12" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,8">
@@ -95,33 +107,17 @@
                             <TextBlock Text="{Binding SelectedObjectTypeName, StringFormat='当前对象: {0}'}"
                                        Opacity="0.7" />
                         </StackPanel>
-                        <DataGrid ItemsSource="{Binding PropertyGridItems}" AutoGenerateColumns="False"
-                                  CanUserSortColumns="True">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="属性" Binding="{Binding Name}" IsReadOnly="True"
-                                                    Width="2*" />
-                                <DataGridTextColumn Header="类型" Binding="{Binding TypeName}" IsReadOnly="True"
-                                                    Width="*" />
-                                <DataGridTextColumn Header="值" Binding="{Binding Value, Mode=TwoWay}" Width="2*" />
-                                <DataGridTextColumn Header="错误" Binding="{Binding Error}" IsReadOnly="True"
-                                                    Width="2*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                            <pgc:PropertyGrid DataContext="{Binding SelectedItem, ElementName=RecipeSectionsTree}" />
+                        </ScrollViewer>
                     </DockPanel>
                 </Border>
 
-                <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" />
-
                 <!-- 参数修改历史 -->
-                <Border Grid.Row="2" Padding="12" CornerRadius="8"
-                        Background="{DynamicResource SemiColorFillQuaternary}">
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
-                            <TextBlock Text="参数修改历史" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <Button Content="查看历史" Command="{Binding ViewHistoryCommand}" />
-                        </StackPanel>
+                <Expander Grid.Row="1" Header="参数修改历史" Margin="0,8,0,0" IsExpanded="True">
+                    <Border Padding="12" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
                         <DataGrid ItemsSource="{Binding HistoryEntries}" AutoGenerateColumns="False"
-                                  CanUserSortColumns="True" IsReadOnly="True">
+                                  CanUserSortColumns="True" IsReadOnly="True" MaxHeight="160">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="时间" Binding="{Binding Timestamp}" Width="160" />
                                 <DataGridTextColumn Header="操作" Binding="{Binding Action}" Width="80" />
@@ -130,8 +126,8 @@
                                 <DataGridTextColumn Header="详情" Binding="{Binding Details}" Width="*" />
                             </DataGrid.Columns>
                         </DataGrid>
-                    </DockPanel>
-                </Border>
+                    </Border>
+                </Expander>
             </Grid>
         </Grid>
     </Grid>

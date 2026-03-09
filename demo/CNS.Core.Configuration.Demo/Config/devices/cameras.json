@@ -1,0 +1,75 @@
+{
+  "defaultAssembly": "CNS.Core.Configuration.Demo",
+  "components": [
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CameraConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.CameraConfig" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration", "key": "TopCamera" },
+        { "type": "CNS.Core.Configuration.Abstractions.IDeviceConfig, CNS.Core.Configuration" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": {
+        "Name": "TopCamera",
+        "DeviceId": "CAM-TOP-001",
+        "Width": 4096,
+        "Height": 3072,
+        "PixelSize": 3.45,
+        "ExposureTime": 5000,
+        "Communication": {
+          "dependency": {
+            "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+            "key": "TopCameraComm"
+          }
+        }
+      }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CameraConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration", "key": "BottomCamera" },
+        { "type": "CNS.Core.Configuration.Abstractions.IDeviceConfig, CNS.Core.Configuration" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": {
+        "Name": "BottomCamera",
+        "DeviceId": "CAM-BOT-001",
+        "Width": 2048,
+        "Height": 2048,
+        "PixelSize": 5.5,
+        "ExposureTime": 8000,
+        "Communication": {
+          "dependency": {
+            "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+            "key": "BottomCameraComm"
+          }
+        }
+      }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CameraConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration", "key": "SideCamera" },
+        { "type": "CNS.Core.Configuration.Abstractions.IDeviceConfig, CNS.Core.Configuration" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": {
+        "Name": "SideCamera",
+        "DeviceId": "CAM-SIDE-001",
+        "Width": 1920,
+        "Height": 1200,
+        "PixelSize": 4.8,
+        "ExposureTime": 3000,
+        "Communication": {
+          "dependency": {
+            "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+            "key": "SideCameraComm"
+          }
+        }
+      }
+    }
+  ]
+}

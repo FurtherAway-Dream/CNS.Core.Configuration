@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CNS.Core.Configuration.Demo.ViewModels"
+             x:Class="CNS.Core.Configuration.Demo.Views.EventBusBatchView"
+             x:DataType="vm:EventBusBatchViewModel">
+    <Grid ColumnDefinitions="*,*" Margin="16">
+        <!-- Left: Event Bus -->
+        <StackPanel Grid.Column="0" Spacing="12" Margin="0,0,8,0">
+            <TextBlock Text="事件总线" FontSize="20" FontWeight="Bold" />
+            <TextBlock Text="事件订阅/发布/实时日志" Opacity="0.7" />
+
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="订阅" Command="{Binding SubscribeCommand}" />
+                        <Button Content="取消订阅" Command="{Binding UnsubscribeCommand}" />
+                        <Button Content="发布测试" Command="{Binding PublishTestEventCommand}" />
+                        <Button Content="清空日志" Command="{Binding ClearLogCommand}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding IsSubscribed, StringFormat='已订阅: {0}'}" Opacity="0.7" />
+                </StackPanel>
+            </Border>
+
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="事件日志" FontWeight="SemiBold" />
+                    <ListBox ItemsSource="{Binding EventLog}" Height="300">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Right: Batch Operations -->
+        <StackPanel Grid.Column="1" Spacing="12" Margin="8,0,0,0">
+            <TextBlock Text="批量操作" FontSize="20" FontWeight="Bold" />
+            <TextBlock Text="批量修改配置参数" Opacity="0.7" />
+
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="添加批量项" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="配置节:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding BatchSectionName}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="属性:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding BatchPropertyName}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="新值:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding BatchNewValue}" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="添加" Command="{Binding AddBatchItemCommand}" />
+                        <Button Content="执行批量" Command="{Binding ExecuteBatchCommand}" />
+                        <Button Content="清空" Command="{Binding ClearBatchCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="待执行项" FontWeight="SemiBold" />
+                    <ListBox ItemsSource="{Binding BatchItems}" Height="200">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding StatusText}" Opacity="0.7" />
+        </StackPanel>
+    </Grid>
+</UserControl>

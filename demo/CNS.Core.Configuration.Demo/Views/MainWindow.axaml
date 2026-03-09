@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CNS.Core.Configuration.Demo.ViewModels"
+        x:Class="CNS.Core.Configuration.Demo.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="CNS 配置管理 Demo — 15 项功能展示"
+        Width="1200" Height="800"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <!-- Top Title Bar -->
+        <Border DockPanel.Dock="Top" Padding="16,8" Background="#1677FF">
+            <TextBlock Text="CNS.Core.Configuration Demo — 15 项功能展示" FontSize="18" FontWeight="Bold"
+                       Foreground="White" />
+        </Border>
+
+        <!-- Bottom Status Bar -->
+        <Border DockPanel.Dock="Bottom" Padding="8,4" Background="{DynamicResource SemiColorFillQuaternary}">
+            <TextBlock Text="{Binding StatusBarText}" FontSize="12" Opacity="0.7" />
+        </Border>
+
+        <!-- 7-Tab Navigation -->
+        <TabControl Margin="8">
+            <TabItem Header="1. 系统配置">
+                <ContentControl Content="{Binding SystemConfigVm}" />
+            </TabItem>
+            <TabItem Header="2. 基础配置">
+                <ContentControl Content="{Binding BaseConfigVm}" />
+            </TabItem>
+            <TabItem Header="3. 配方管理">
+                <ContentControl Content="{Binding RecipeConfigVm}" />
+            </TabItem>
+            <TabItem Header="4. 安全与权限">
+                <ContentControl Content="{Binding SecurityVm}" />
+            </TabItem>
+            <TabItem Header="5. 审计与诊断">
+                <ContentControl Content="{Binding AuditDiagnosticsVm}" />
+            </TabItem>
+            <TabItem Header="6. 事件与批量">
+                <ContentControl Content="{Binding EventBusBatchVm}" />
+            </TabItem>
+            <TabItem Header="7. 格式与引导">
+                <ContentControl Content="{Binding FormatBootstrapperVm}" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

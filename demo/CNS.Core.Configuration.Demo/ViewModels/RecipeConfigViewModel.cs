@@ -1,15 +1,14 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Reactive;
-using System.Reactive.Linq;
 using System.Windows.Input;
 using CNS.Core.Configuration.Abstractions;
 using CNS.Core.Configuration.Audit;
-using CNS.Core.Configuration.Demo.Services;
+using CNS.Core.Configuration.Base;
+using CNS.Core.Configuration.ChangeDetection;
 using CNS.Core.Configuration.Demo.ViewModels.Items;
 using CNS.Core.Configuration.Models;
 using CNS.Core.Configuration.Recipe;
 using CNS.Core.Configuration.Serialization;
-using CNS.Core.Configuration.Tree;
 using ReactiveUI;
 
 namespace CNS.Core.Configuration.Demo.ViewModels;
@@ -22,11 +21,9 @@ public class RecipeConfigViewModel : ReactiveObject
     private readonly RecipeLibrary _recipeLibrary;
     private readonly ConfigureSerializer _serializer;
     private readonly ConfigurationPathOptions _pathOptions;
-    private readonly IConfigureContainer _configureContainer;
     private readonly IRecipeConfiguration _recipeConfiguration;
-    private readonly ConfigureTreeBuilder _treeBuilder;
-    private readonly ReflectionPropertyGridBuilder _propertyGridBuilder;
     private readonly FileAuditTrailService? _auditTrail;
+    private readonly ConfigUndoRedoService _undoRedo;
 
     private string _newRecipeName = "Recipe_001";
     private string _newRecipeDescription = string.Empty;
@@ -35,28 +32,30 @@ public class RecipeConfigViewModel : ReactiveObject
     private string _filterText = string.Empty;
     private string _statusText = "就绪";
     private RecipeListItem? _selectedRecipe;
-    private ConfigureTreeNode? _selectedNode;
+    private IConfigure? _selectedSection;
     private object? _selectedObject;
+    private bool _canUndo;
+    private bool _canRedo;
+    private bool _isUndoRedoing;
 
     /// <summary>初始化 RecipeConfigViewModel。</summary>
     public RecipeConfigViewModel(
         RecipeLibrary recipeLibrary,
         ConfigureSerializer serializer,
-        IConfigureContainer configureContainer,
         IRecipeConfiguration recipeConfiguration,
-        ConfigureTreeBuilder treeBuilder,
-        ReflectionPropertyGridBuilder propertyGridBuilder,
         ConfigurationPathOptions pathOptions,
+        ConfigUndoRedoService undoRedo,
         FileAuditTrailService? auditTrail = null)
     {
         _recipeLibrary = recipeLibrary;
         _serializer = serializer;
-        _configureContainer = configureContainer;
         _recipeConfiguration = recipeConfiguration;
-        _treeBuilder = treeBuilder;
-        _propertyGridBuilder = propertyGridBuilder;
         _pathOptions = pathOptions;
+        _undoRedo = undoRedo;
         _auditTrail = auditTrail;
+
+        var canUndoObs = this.WhenAnyValue(x => x.CanUndo);
+        var canRedoObs = this.WhenAnyValue(x => x.CanRedo);
 
         CreateRecipeCommand = ReactiveCommand.CreateFromTask(OnCreateRecipeAsync);
         DeleteRecipeCommand = ReactiveCommand.CreateFromTask(OnDeleteRecipeAsync);
@@ -69,9 +68,12 @@ public class RecipeConfigViewModel : ReactiveObject
         FilterCommand = ReactiveCommand.Create(OnFilter);
         RestoreDefaultCommand = ReactiveCommand.Create(OnRestoreDefault);
         RefreshListCommand = ReactiveCommand.Create(OnRefreshList);
+        UndoCommand = ReactiveCommand.Create(OnUndo, canUndoObs);
+        RedoCommand = ReactiveCommand.Create(OnRedo, canRedoObs);
 
         RefreshRecipeList();
         RebuildRecipeTree();
+        SubscribeAllSections();
     }
 
     /// <summary>新配方名称</summary>
@@ -116,6 +118,25 @@ public class RecipeConfigViewModel : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref _statusText, value);
     }
 
+    // ── Undo/Redo ──
+
+    /// <summary>是否可撤销</summary>
+    public bool CanUndo
+    {
+        get => _canUndo;
+        private set => this.RaiseAndSetIfChanged(ref _canUndo, value);
+    }
+
+    /// <summary>是否可重做</summary>
+    public bool CanRedo
+    {
+        get => _canRedo;
+        private set => this.RaiseAndSetIfChanged(ref _canRedo, value);
+    }
+
+    /// <summary>撤销栈深度</summary>
+    public int UndoStackDepth => _undoRedo.UndoStackDepth;
+
     /// <summary>选中的配方</summary>
     public RecipeListItem? SelectedRecipe
     {
@@ -151,6 +172,12 @@ public class RecipeConfigViewModel : ReactiveObject
     /// <summary>恢复默认值命令</summary>
     public ReactiveCommand<Unit, Unit> RestoreDefaultCommand { get; }
 
+    /// <summary>撤销命令</summary>
+    public ReactiveCommand<Unit, Unit> UndoCommand { get; }
+
+    /// <summary>重做命令</summary>
+    public ReactiveCommand<Unit, Unit> RedoCommand { get; }
+
     /// <summary>刷新列表命令</summary>
     public ReactiveCommand<Unit, Unit> RefreshListCommand { get; }
 
@@ -164,23 +191,19 @@ public class RecipeConfigViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> ViewHistoryCommand { get; }
 
     /// <summary>配方对象树。</summary>
-    public ObservableCollection<ConfigureTreeNode> RecipeTreeNodes { get; } = new();
-
-    /// <summary>属性表格项。</summary>
-    public ObservableCollection<PropertyGridItem> PropertyGridItems { get; } = new();
+    public IReadOnlyList<IConfigure> RecipeSections => _recipeConfiguration.Sections;
 
     /// <summary>参数修改历史条目。</summary>
     public ObservableCollection<HistoryItem> HistoryEntries { get; } = new();
 
     /// <summary>当前选中树节点。</summary>
-    public ConfigureTreeNode? SelectedNode
+    public IConfigure? SelectedSection
     {
-        get => _selectedNode;
+        get => _selectedSection;
         set
         {
-            this.RaiseAndSetIfChanged(ref _selectedNode, value);
-            SelectedObject = value?.Target;
-            RefreshPropertyGrid();
+            this.RaiseAndSetIfChanged(ref _selectedSection, value);
+            SelectedObject = value;
         }
     }
 
@@ -257,8 +280,16 @@ public class RecipeConfigViewModel : ReactiveObject
                 ModifiedBy = "DemoUser",
             };
 
-
+            // 复制数据文件：先读取源配方节，再以新 ID 保存
+            var sourceFilePath = _recipeLibrary.GetFullPath(SelectedRecipe.RecipeId);
             var result = await _recipeLibrary.CreateAsync(metadata, _recipeConfiguration.Sections);
+            if (result.IsSuccess && File.Exists(sourceFilePath))
+            {
+                var destFilePath = _recipeLibrary.GetFullPath(metadata.RecipeId);
+                if (!File.Exists(destFilePath))
+                    File.Copy(sourceFilePath, destFilePath, overwrite: false);
+            }
+
             StatusText = result.IsSuccess ? $"已拷贝为: {metadata.DisplayName}" : $"失败: {result.Message}";
             if (result.IsSuccess) await RecordAuditAsync("Copy", metadata.RecipeId, $"从 {SelectedRecipe.DisplayName} 拷贝");
             RefreshRecipeList();
@@ -273,9 +304,11 @@ public class RecipeConfigViewModel : ReactiveObject
     {
         try
         {
-            var filePath = Path.Combine(_pathOptions.RecipePath, "current_recipe.json"); 
+            var currentId = _recipeConfiguration.CurrentRecipeId;
+            var filePath = _recipeLibrary.GetFullPath(currentId);
+            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
             var result = await _serializer.SerializeAllAsync(filePath, _recipeConfiguration.Sections);
-            StatusText = result.IsSuccess ? "配方已保存" : $"保存失败: {result.Message}";
+            StatusText = result.IsSuccess ? $"配方已保存: {currentId}" : $"保存失败: {result.Message}";
         }
         catch (Exception ex)
         {
@@ -303,9 +336,47 @@ public class RecipeConfigViewModel : ReactiveObject
     private void OnFilter() => RefreshRecipeList();
 
     private void OnRestoreDefault()
-    { 
-        RefreshPropertyGrid();
-        StatusText = "已恢复默认值";
+    {
+        _isUndoRedoing = true;
+        try
+        {
+            if (SelectedSection != null)
+            {
+                SelectedSection.RestoreDefault();
+                StatusText = $"已恢复默认值: {SelectedSection.Name}";
+            }
+            else
+            {
+                foreach (var section in _recipeConfiguration.Sections)
+                    section.RestoreDefault();
+                StatusText = "已恢复全部默认值";
+            }
+        }
+        finally
+        {
+            _isUndoRedoing = false;
+        }
+
+        _undoRedo.ClearHistory();
+        SyncUndoRedoState();
+    }
+
+    private void OnUndo()
+    {
+        _isUndoRedoing = true;
+        try { _undoRedo.Undo(); }
+        finally { _isUndoRedoing = false; }
+        SyncUndoRedoState();
+        StatusText = $"撤销 (栈深度: {UndoStackDepth})";
+    }
+
+    private void OnRedo()
+    {
+        _isUndoRedoing = true;
+        try { _undoRedo.Redo(); }
+        finally { _isUndoRedoing = false; }
+        SyncUndoRedoState();
+        StatusText = $"重做 (栈深度: {UndoStackDepth})";
     }
 
     private void OnRefreshList() => RefreshRecipeList();
@@ -411,10 +482,11 @@ public class RecipeConfigViewModel : ReactiveObject
     {
         RecipeList.Clear();
         var recipes = string.IsNullOrWhiteSpace(FilterText)
-            ? _recipeLibrary.AllRecipes
+            ? _recipeLibrary.AllRecipes.Where(m => !m.IsDeleted)
             : _recipeLibrary.Query(m =>
-                m.DisplayName.Contains(FilterText, StringComparison.OrdinalIgnoreCase) ||
-                m.Category.Contains(FilterText, StringComparison.OrdinalIgnoreCase));
+                !m.IsDeleted &&
+                (m.DisplayName.Contains(FilterText, StringComparison.OrdinalIgnoreCase) ||
+                 m.Category.Contains(FilterText, StringComparison.OrdinalIgnoreCase)));
 
         foreach (var meta in recipes)
         {
@@ -426,36 +498,65 @@ public class RecipeConfigViewModel : ReactiveObject
     {
         if (item == null) return;
 
-        var result = await _recipeConfiguration.SwitchAsync(item.RecipeId);
+        var filePath = _recipeLibrary.GetFullPath(item.RecipeId);
+        var result = await _recipeConfiguration.SwitchAsync(item.RecipeId, filePath);
         if (!result.IsSuccess)
         {
             StatusText = $"切换失败: {result.Message}";
             return;
         }
 
+        _undoRedo.ClearHistory();
+        SyncUndoRedoState();
+        SubscribeAllSections();
         RebuildRecipeTree();
         StatusText = $"已切换配方: {item.DisplayName}";
     }
 
     private void RebuildRecipeTree()
     {
-        RecipeTreeNodes.Clear();
-        var recipeSections = _configureContainer.Sections
-            .Where(static s => s is IRecipeConfigure)
-            .ToList();
-        var nodes = _treeBuilder.Build(recipeSections);
-        foreach (var node in nodes)
-            RecipeTreeNodes.Add(node);
-
-        if (SelectedNode == null || !RecipeTreeNodes.Contains(SelectedNode))
-            SelectedNode = RecipeTreeNodes.FirstOrDefault();
+        this.RaisePropertyChanged(nameof(RecipeSections));
+        if (SelectedSection == null || !RecipeSections.Contains(SelectedSection))
+            SelectedSection = RecipeSections.FirstOrDefault();
     }
 
-    private void RefreshPropertyGrid()
+    private void SubscribeAllSections()
     {
-        PropertyGridItems.Clear();
-        foreach (var item in _propertyGridBuilder.Build(SelectedObject))
-            PropertyGridItems.Add(item);
+        foreach (var section in _recipeConfiguration.Sections)
+            SubscribeSection(section);
+    }
+
+    private void SubscribeSection(IConfigure section)
+    {
+        if (section is ConfigureBase configBase)
+            configBase.ConfigValueChanged += OnConfigValueChanged;
+
+        if (section is ICompositeConfigure composite)
+            foreach (var child in composite.GetItems())
+                SubscribeSection(child);
+    }
+
+    private void OnConfigValueChanged(object? sender, ConfigValueChangedEventArgs e)
+    {
+        if (_isUndoRedoing) return;
+        if (sender is IConfigure section)
+        {
+            _undoRedo.RecordChange(section, e.PropertyName, e.OldValue, e.NewValue);
+            var oldValue = e.OldValue?.ToString() ?? "(null)";
+            var newValue = e.NewValue?.ToString() ?? "(null)";
+            _ = RecordAuditAsync(
+                "ParamChange",
+                _recipeConfiguration.CurrentRecipeId,
+                $"{section.Name}.{e.PropertyName}: {oldValue} -> {newValue}");
+        }
+        SyncUndoRedoState();
+    }
+
+    private void SyncUndoRedoState()
+    {
+        CanUndo = _undoRedo.CanUndo;
+        CanRedo = _undoRedo.CanRedo;
+        this.RaisePropertyChanged(nameof(UndoStackDepth));
     }
 
     private async Task RecordAuditAsync(string action, string recipeId, string description)
@@ -472,9 +573,9 @@ public class RecipeConfigViewModel : ReactiveObject
             };
             await _auditTrail.RecordAsync(entry);
         }
-        catch
+        catch (Exception ex)
         {
-            // 审计记录失败不影响主操作
+            StatusText = $"{StatusText}（审计记录失败: {ex.Message}）";
         }
     }
 }

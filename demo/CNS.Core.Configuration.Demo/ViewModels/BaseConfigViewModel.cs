@@ -1,17 +1,16 @@
-﻿using CNS.Core.Configuration.Abstractions;
+using Avalonia.Threading;
+using CNS.Core.Configuration.Abstractions;
 using CNS.Core.Configuration.Backup;
+using CNS.Core.Configuration.Base;
 using CNS.Core.Configuration.ChangeDetection;
-using CNS.Core.Configuration.Demo.Services;
 using CNS.Core.Configuration.Demo.ViewModels.Items;
 using CNS.Core.Configuration.Models;
 using CNS.Core.Configuration.Serialization;
-using CNS.Core.Configuration.Tree;
 using CNS.Core.Configuration.Validation;
 using ReactiveUI;
 using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Reactive.Linq;
-using System.Text.Json;
 using System.Windows.Input;
 
 namespace CNS.Core.Configuration.Demo.ViewModels;
@@ -26,17 +25,17 @@ public class BaseConfigViewModel : ReactiveObject
     private readonly ConfigSnapshotService _snapshotService;
     private readonly ConfigUndoRedoService _undoRedo;
     private readonly ValidationPipeline _validation;
-    private readonly IConfigureContainer _configureContainer;
     private readonly IBaseConfiguration _baseConfiguration;
-    private readonly ConfigureTreeBuilder _treeBuilder;
-    private readonly ReflectionPropertyGridBuilder _propertyGridBuilder;
     private readonly ConfigurationPathOptions _pathOptions;
 
     private string _statusText = "就绪";
     private string _jsonPreview = string.Empty;
     private int _selectedDeviceTab;
-    private ConfigureTreeNode? _selectedNode;
+    private IConfigure? _selectedSection;
     private object? _selectedObject;
+    private bool _canUndo;
+    private bool _canRedo;
+    private bool _isUndoRedoing;
 
     /// <summary>初始化 BaseConfigViewModel。</summary>
     public BaseConfigViewModel(
@@ -45,10 +44,7 @@ public class BaseConfigViewModel : ReactiveObject
         ConfigSnapshotService snapshotService,
         ConfigUndoRedoService undoRedo,
         ValidationPipeline validation,
-        IConfigureContainer configureContainer,
         IBaseConfiguration baseConfiguration,
-        ConfigureTreeBuilder treeBuilder,
-        ReflectionPropertyGridBuilder propertyGridBuilder,
         ConfigurationPathOptions pathOptions)
     {
         _serializer = serializer;
@@ -56,31 +52,41 @@ public class BaseConfigViewModel : ReactiveObject
         _snapshotService = snapshotService;
         _undoRedo = undoRedo;
         _validation = validation;
-        _configureContainer = configureContainer;
         _baseConfiguration = baseConfiguration;
-        _treeBuilder = treeBuilder;
-        _propertyGridBuilder = propertyGridBuilder;
         _pathOptions = pathOptions;
+
+        var canUndoObs = this.WhenAnyValue(x => x.CanUndo);
+        var canRedoObs = this.WhenAnyValue(x => x.CanRedo);
 
         SaveCommand = ReactiveCommand.CreateFromTask(OnSaveAsync);
         LoadCommand = ReactiveCommand.CreateFromTask(OnLoadAsync);
         RestoreDefaultCommand = ReactiveCommand.Create(OnRestoreDefault);
-        UndoCommand = ReactiveCommand.Create(OnUndo);
-        RedoCommand = ReactiveCommand.Create(OnRedo);
+        UndoCommand = ReactiveCommand.Create(OnUndo, canUndoObs);
+        RedoCommand = ReactiveCommand.Create(OnRedo, canRedoObs);
         CaptureSnapshotCommand = ReactiveCommand.Create(OnCaptureSnapshot);
         CompareSnapshotsCommand = ReactiveCommand.Create(OnCompareSnapshots);
         ValidateCommand = ReactiveCommand.Create(OnValidate);
 
+        RefreshSnapshotList();
+        SubscribeAllSections();
         RebuildBaseTree();
     }
 
     // ── Undo/Redo ──
 
     /// <summary>是否可撤销</summary>
-    public bool CanUndo => _undoRedo.CanUndo;
+    public bool CanUndo
+    {
+        get => _canUndo;
+        private set => this.RaiseAndSetIfChanged(ref _canUndo, value);
+    }
 
     /// <summary>是否可重做</summary>
-    public bool CanRedo => _undoRedo.CanRedo;
+    public bool CanRedo
+    {
+        get => _canRedo;
+        private set => this.RaiseAndSetIfChanged(ref _canRedo, value);
+    }
 
     /// <summary>撤销栈深度</summary>
     public int UndoStackDepth => _undoRedo.UndoStackDepth;
@@ -92,6 +98,9 @@ public class BaseConfigViewModel : ReactiveObject
 
     /// <summary>差异结果</summary>
     public ObservableCollection<DiffItem> DiffResults { get; } = new();
+
+    /// <summary>差异条数（调试用，绑定到 UI 文本）</summary>
+    public int DiffCount => DiffResults.Count;
 
     // ── Validation ──
 
@@ -149,20 +158,16 @@ public class BaseConfigViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> ValidateCommand { get; }
 
     /// <summary>基础配置对象树。</summary>
-    public ObservableCollection<ConfigureTreeNode> BaseTreeNodes { get; } = new();
-
-    /// <summary>属性表格项。</summary>
-    public ObservableCollection<PropertyGridItem> PropertyGridItems { get; } = new();
+    public IReadOnlyList<IConfigure> BaseSections => _baseConfiguration.Sections;
 
     /// <summary>当前选中树节点。</summary>
-    public ConfigureTreeNode? SelectedNode
+    public IConfigure? SelectedSection
     {
-        get => _selectedNode;
+        get => _selectedSection;
         set
         {
-            this.RaiseAndSetIfChanged(ref _selectedNode, value);
-            SelectedObject = value?.Target;
-            RefreshPropertyGrid();
+            this.RaiseAndSetIfChanged(ref _selectedSection, value);
+            SelectedObject = value;
         }
     }
 
@@ -192,7 +197,7 @@ public class BaseConfigViewModel : ReactiveObject
             }
 
             var filePath = Path.Combine(_pathOptions.BasePath, "base.json");
-            var sections = _configureContainer.Sections;
+            var sections = _baseConfiguration.Sections;
             var result = await _serializer.SerializeAllAsync(filePath, sections);
             if (result.IsSuccess)
             {
@@ -215,14 +220,7 @@ public class BaseConfigViewModel : ReactiveObject
     {
         try
         {
-            var filePath = Path.Combine(_pathOptions.BasePath, "base.json");
-            if (!File.Exists(filePath))
-            {
-                StatusText = "未找到已保存的配置";
-                return;
-            }
-
-            var result = await _serializer.DeserializeAllAsync(filePath);
+            var result = await _baseConfiguration.LoadAsync();
             if (result.IsSuccess)
             {
                 RebuildBaseTree();
@@ -241,26 +239,65 @@ public class BaseConfigViewModel : ReactiveObject
 
     private void OnRestoreDefault()
     {
-        StatusText = "已恢复默认值";
+        _isUndoRedoing = true;
+        try
+        {
+            if (SelectedSection != null)
+            {
+                SelectedSection.RestoreDefault();
+                StatusText = $"已恢复默认值: {SelectedSection.Name}";
+            }
+            else
+            {
+                foreach (var section in _baseConfiguration.Sections)
+                    section.RestoreDefault();
+                StatusText = "已恢复全部默认值";
+            }
+        }
+        finally
+        {
+            _isUndoRedoing = false;
+        }
+
+        _undoRedo.ClearHistory();
+        SyncUndoRedoState();
     }
 
     private void OnUndo()
     {
-        _undoRedo.Undo();
+        _isUndoRedoing = true;
+        try
+        {
+            _undoRedo.Undo();
+        }
+        finally
+        {
+            _isUndoRedoing = false;
+        }
+        SyncUndoRedoState();
         StatusText = $"撤销 (栈深度: {UndoStackDepth})";
     }
 
     private void OnRedo()
     {
-        _undoRedo.Redo();
+        _isUndoRedoing = true;
+        try
+        {
+            _undoRedo.Redo();
+        }
+        finally
+        {
+            _isUndoRedoing = false;
+        }
+        SyncUndoRedoState();
         StatusText = $"重做 (栈深度: {UndoStackDepth})";
     }
 
     private void OnCaptureSnapshot()
     {
         var label = $"Snapshot_{DateTime.Now:HHmmss}";
-        var snapshot = _snapshotService.CaptureSnapshot(label);
-        SnapshotList.Add(SnapshotItem.FromSnapshot(snapshot));
+        _snapshotService.CaptureSnapshot(label);
+        RefreshSnapshotList();
         StatusText = $"已捕获: {label}";
     }
 
@@ -277,9 +314,15 @@ public class BaseConfigViewModel : ReactiveObject
         var b = snapshots[^1];
         var diffs = _snapshotService.Compare(a, b);
 
-        DiffResults.Clear();
-        foreach (var diff in diffs)
-            DiffResults.Add(DiffItem.FromDifference(diff));
+        // 确保在 UI 线程更新集合，避免 Avalonia DataGrid 渲染不刷新
+        Dispatcher.UIThread.Post(() =>
+        {
+            RefreshSnapshotList();
+            DiffResults.Clear();
+            foreach (var diff in diffs)
+                DiffResults.Add(DiffItem.FromDifference(diff));
+            this.RaisePropertyChanged(nameof(DiffCount));
+        });
 
         StatusText = $"已对比: {a.Label} vs {b.Label} — {diffs.Count} 处差异";
     }
@@ -287,7 +330,7 @@ public class BaseConfigViewModel : ReactiveObject
     private void OnValidate()
     {
         ValidationResults.Clear();
-        var sections = _configureContainer.Sections;
+        var sections = _baseConfiguration.Sections;
         var results = _validation.ValidateAll(sections);
         foreach (var r in results)
             ValidationResults.Add(ValidationItem.FromResult(r));
@@ -296,26 +339,49 @@ public class BaseConfigViewModel : ReactiveObject
         StatusText = results.Count == 0 ? "验证通过" : $"验证: {results.Count} 个问题";
     }
 
-   
+    /// <summary>订阅所有 Section（含 Composite 子项）的 ConfigValueChanged 事件</summary>
+    private void SubscribeAllSections()
+    {
+        foreach (var section in _baseConfiguration.Sections)
+            SubscribeSection(section);
+    }
+
+    private void SubscribeSection(IConfigure section)
+    {
+        if (section is ConfigureBase configBase)
+            configBase.ConfigValueChanged += OnConfigValueChanged;
+
+        if (section is ICompositeConfigure composite)
+            foreach (var child in composite.GetItems())
+                SubscribeSection(child);
+    }
+
+    private void OnConfigValueChanged(object? sender, ConfigValueChangedEventArgs e)
+    {
+        if (_isUndoRedoing) return;
+        if (sender is IConfigure section)
+            _undoRedo.RecordChange(section, e.PropertyName, e.OldValue, e.NewValue);
+        SyncUndoRedoState();
+    }
+
+    private void SyncUndoRedoState()
+    {
+        CanUndo = _undoRedo.CanUndo;
+        CanRedo = _undoRedo.CanRedo;
+        this.RaisePropertyChanged(nameof(UndoStackDepth));
+    }
+
+    private void RefreshSnapshotList()
+    {
+        SnapshotList.Clear();
+        foreach (var snapshot in _snapshotService.Snapshots)
+            SnapshotList.Add(SnapshotItem.FromSnapshot(snapshot));
+    }
 
     private void RebuildBaseTree()
     {
-        BaseTreeNodes.Clear();
-        var baseSections = _configureContainer.Sections
-            .Where(static s => s is IBaseConfigure)
-            .ToList();
-        var nodes = _treeBuilder.Build(baseSections);
-        foreach (var node in nodes)
-            BaseTreeNodes.Add(node);
-
-        if (SelectedNode == null || !BaseTreeNodes.Contains(SelectedNode))
-            SelectedNode = BaseTreeNodes.FirstOrDefault();
-    }
-
-    private void RefreshPropertyGrid()
-    {
-        PropertyGridItems.Clear();
-        foreach (var item in _propertyGridBuilder.Build(SelectedObject))
-            PropertyGridItems.Add(item);
+        this.RaisePropertyChanged(nameof(BaseSections));
+        if (SelectedSection == null || !BaseSections.Contains(SelectedSection))
+            SelectedSection = BaseSections.FirstOrDefault();
     }
 }

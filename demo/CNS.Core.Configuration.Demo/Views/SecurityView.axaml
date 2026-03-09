@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CNS.Core.Configuration.Demo.ViewModels"
+             x:Class="CNS.Core.Configuration.Demo.Views.SecurityView"
+             x:DataType="vm:SecurityViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="12" Margin="16">
+            <TextBlock Text="安全与访问控制" FontSize="20" FontWeight="Bold" />
+            <TextBlock Text="访问控制 + 配置锁定 + 加密脱敏" Opacity="0.7" />
+
+            <!-- 访问控制 -->
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="访问控制" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="操作员 ID:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding OperatorId}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="角色:" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding AvailableRoles}"
+                                  SelectedItem="{Binding SelectedRole}" />
+
+                        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="0,4">
+                            <Button Content="设置角色" Command="{Binding SetRoleCommand}" />
+                            <Button Content="检查权限" Command="{Binding CheckAccessCommand}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBox Text="{Binding AccessResult}" IsReadOnly="True" Height="80"
+                             AcceptsReturn="True" FontFamily="Consolas" FontSize="12" />
+                </StackPanel>
+            </Border>
+
+            <!-- Lock Service -->
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="配置锁定" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="锁定 System" Command="{Binding LockTierCommand}" CommandParameter="System" />
+                        <Button Content="锁定 Base" Command="{Binding LockTierCommand}" CommandParameter="Base" />
+                        <Button Content="锁定 Recipe" Command="{Binding LockTierCommand}" CommandParameter="Recipe" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="解锁 System" Command="{Binding UnlockTierCommand}" CommandParameter="System" />
+                        <Button Content="解锁 Base" Command="{Binding UnlockTierCommand}" CommandParameter="Base" />
+                        <Button Content="解锁 Recipe" Command="{Binding UnlockTierCommand}" CommandParameter="Recipe" />
+                    </StackPanel>
+                    <Button Content="刷新状态" Command="{Binding RefreshLockStatusCommand}" />
+                    <TextBox Text="{Binding LockStatus}" IsReadOnly="True" Height="60"
+                             AcceptsReturn="True" FontFamily="Consolas" FontSize="12" />
+                </StackPanel>
+            </Border>
+
+            <!-- Encryption -->
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="加密与脱敏" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="输入:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding EncryptInput}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="加密结果:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding EncryptOutput}" IsReadOnly="True" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="脱敏结果:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MaskOutput}" IsReadOnly="True" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="加密" Command="{Binding EncryptCommand}" />
+                        <Button Content="解密" Command="{Binding DecryptCommand}" />
+                        <Button Content="完全脱敏" Command="{Binding MaskFullCommand}" />
+                        <Button Content="部分脱敏" Command="{Binding MaskPartialCommand}" />
+                        <Button Content="哈希脱敏" Command="{Binding MaskHashCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding StatusText}" Opacity="0.7" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

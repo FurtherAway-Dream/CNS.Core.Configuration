@@ -47,6 +47,10 @@ BenchmarkDotNet.Artifacts/
 
 ## Claude Code
 .claude/
+memory/
+
+## Build output (custom OutputPath)
+**/Build/
 
 ## OS
 Thumbs.db

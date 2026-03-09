@@ -1,4 +1,4 @@
-# Chase.Core.Configuration
+# CNS.Core.Configuration
 
 三级配置参数管理模块，为半导体/OLED 检测设备提供 System、Base、Recipe 三级配置体系。
 
@@ -16,15 +16,31 @@
 
 ```xml
 <!-- 主库 -->
-<ProjectReference Include="..\Chase.Core.Configuration\Chase.Core.Configuration.csproj" />
+<ProjectReference Include="..\CNS.Core.Configuration\CNS.Core.Configuration.csproj" />
+<!-- Autofac 集成（文件配置注入 + 一站式服务注册） -->
+<ProjectReference Include="..\CNS.Core.Configuration.Autofac\CNS.Core.Configuration.Autofac.csproj" />
 <!-- MVVM 绑定层（UI 项目） -->
-<ProjectReference Include="..\Chase.Core.Configuration.Mvvm\Chase.Core.Configuration.Mvvm.csproj" />
+<ProjectReference Include="..\CNS.Core.Configuration.Mvvm\CNS.Core.Configuration.Mvvm.csproj" />
 ```
 
-### DI 注册
+### DI 注册（Autofac 一站式）
 
 ```csharp
-services.AddChaseConfiguration(options =>
+var containerBuilder = new ContainerBuilder();
+
+// 一站式注册：核心服务 + 文件配置注入 + 容器填充器
+containerBuilder.AddConfigurationModule(appConfig, devicesPath);
+
+// 或分步注册
+containerBuilder.AddConfigurationServices(appConfig);
+containerBuilder.AddFileInjection(devicesPath);
+containerBuilder.AddConfigureContainerPopulator();
+```
+
+### DI 注册（手动工厂方法）
+
+```csharp
+services.AddCNSConfiguration(options =>
 {
     options.RootDirectory = @".\Config";
     options.FileExtension = ".json";
@@ -124,15 +140,15 @@ await recipeConfig.SaveAsAsync("recipe_003", new RecipeMetadata { Name = "新配
 ## 项目结构
 
 ```
-Chase.Core.Configuration/
+CNS.Core.Configuration/
 ├── Abstractions/          所有接口定义
 ├── Base/                  核心抽象基类（ConfigureBase, Composite, List）
 ├── Models/                数据模型、Attribute、事件、异常
 ├── Serialization/         JSON 序列化（$type + $items + $ref）
-├── Store/                 ConfigurationStoreBase 共享基类
+├── Store/                 ConfigurationStoreBase + InMemoryConfigureContainer
 ├── Validation/            验证管线 + 跨节验证
 ├── ChangeDetection/       变更检测、快照、Undo/Redo
-├── Events/                ConfigEventBus（继承 Chase.Core.EventBus）
+├── Events/                ConfigEventBus（继承 CNS.Core.EventBus）
 ├── Audit/                 审计追踪
 ├── Security/              访问控制、加密、配置锁定
 ├── Backup/                双路径备份
@@ -144,25 +160,19 @@ Chase.Core.Configuration/
 ├── Batch/                 批量操作
 └── Diagnostics/           健康诊断
 
-Chase.Core.Configuration.Mvvm/     MVVM 绑定层
-Chase.Core.Configuration.System/   System 层（JsonFileOperation）
-Chase.Core.Configuration.Base/     Base 层实现
-Chase.Core.Configuration.Recipe/   Recipe 层实现
-Chase.Core.Configuration.Bootstrapper/  初始化/关闭编排
+CNS.Core.Configuration.Autofac/   Autofac 集成（文件配置注入 + 一站式服务注册）
+CNS.Core.Configuration.Mvvm/      MVVM 绑定层
 ```
 
 ## 依赖关系
 
 ```
-Chase.Core (零外部依赖)
+CNS.Core (零外部依赖)
   ↑
-Chase.Core.Configuration (+ System.Text.Json, Serilog, CompareNETObjects)
+CNS.Core.Configuration (+ System.Text.Json, CompareNETObjects)
   ↑
-  ├── Chase.Core.Configuration.Mvvm
-  ├── Chase.Core.Configuration.System
-  ├── Chase.Core.Configuration.Base
-  ├── Chase.Core.Configuration.Recipe
-  └── Chase.Core.Configuration.Bootstrapper
+  ├── CNS.Core.Configuration.Autofac (+ Autofac, Autofac.Configuration)
+  └── CNS.Core.Configuration.Mvvm
 ```
 
 ## 技术栈
@@ -171,7 +181,7 @@ Chase.Core.Configuration (+ System.Text.Json, Serilog, CompareNETObjects)
 - System.Text.Json（序列化）
 - Serilog（日志）
 - CompareNETObjects（变更检测）
-- Chase.Core（Result、MVVM、EventBus）
+- CNS.Core（Result、MVVM、EventBus）
 
 ---
 
@@ -195,13 +205,13 @@ Chase.Core.Configuration (+ System.Text.Json, Serilog, CompareNETObjects)
 │  System  │   Base   │       Recipe          │
 │ (s/k)    │ (设备级)  │  (产品级 + 配方库)      │
 ├──────────┴──────────┴───────────────────────┤
-│           Chase.Core.Configuration           │
+│           CNS.Core.Configuration           │
 │  序列化 | 验证 | 变更检测 | 事件 | 安全 | 备份  │
 ├─────────────────────────────────────────────┤
-│           Chase.Core.Configuration.Mvvm      │
+│           CNS.Core.Configuration.Mvvm      │
 │  BindableConfigureBase (UI 绑定层)            │
 ├─────────────────────────────────────────────┤
-│              Chase.Core                      │
+│              CNS.Core                      │
 │  RecordResult | MVVM | EventBus | Identity   │
 └─────────────────────────────────────────────┘
 ```
@@ -255,8 +265,25 @@ Config/
 ### 初始化/关闭
 
 `ConfigurationBootstrapper` 编排：
-- 启动：检查路径 → 迁移 → 加载 Base → 加载 Recipe → 验证 → 恢复 _working.json
-- 关闭：保存 Base → 保存 Recipe → 清理 _working.json → 备份
+- 启动：检查路径 → 迁移 → 加载 System → 加载 Base → 加载 Recipe → 验证 → 恢复 _working.json
+- 关闭：保存 System → 保存 Base → 保存 Recipe → 清理 _working.json → 备份
+
+```csharp
+// 通过 DI 解析（ConfigurationServiceModule 自动注册）
+var bootstrapper = container.Resolve<IConfigurationBootstrapper>();
+
+// 初始化（三级配置全部加载）
+await bootstrapper.InitializeAsync();
+
+// 按需保存（运行时手动触发）
+await bootstrapper.SaveAllAsync();
+
+// 按需加载（运行时手动触发）
+await bootstrapper.LoadAllAsync();
+
+// 关闭（三级配置全部保存 + 备份）
+await bootstrapper.ShutdownAsync();
+```
 
 ---
 
@@ -429,3 +456,53 @@ public enum CollectionMapStrategy
 | 复制配方 | 读取源 → 修改 metadata → SaveAs 新 ID |
 | 删除配方 | 软删除（metadata 标记）+ 物理文件保留 N 天 |
 | 导入导出 | 单文件 JSON 导入/导出 |
+
+---
+
+## Demo 程序
+
+`CNS.Core.Configuration.Demo` 是一个 Avalonia 桌面应用，通过 7 个 Tab 页完整演示框架全部 15 项特性。
+
+### 运行
+
+```bash
+dotnet run --project demo/CNS.Core.Configuration.Demo
+```
+
+### Tab 页功能
+
+| Tab | 名称 | 演示特性 |
+|-----|------|----------|
+| 1 | System Config | `JsonFileOperation` section/key 读写 + 预设加载 |
+| 2 | Base Config | 多设备配置 + `ValidationPipeline` + `ConfigUndoRedoService` + `ConfigSnapshotService` |
+| 3 | Recipe Management | `RecipeLibrary` 创建/删除/拷贝/导入/导出/历史/过滤/恢复默认 |
+| 4 | Security & Access | `ConfigAccessControl` + `ConfigLockService` + `ConfigEncryptionService` |
+| 5 | Audit & Diagnostics | `FileAuditTrailService` 查询 + `ConfigDiagnostics` 健康报告/性能指标 |
+| 6 | Event Bus & Batch | `ConfigEventBus` 订阅/发布 + `ConfigBatchOperations` 批量修改 |
+| 7 | Format & Bootstrapper | `ConfigFormatRegistry` XML/CSV/SECS 导出 + `DualPathBackupService` + 生命周期 |
+
+### 项目结构
+
+```
+demo/CNS.Core.Configuration.Demo/
+├── Models/
+│   ├── Base/           CameraConfig, MotionAxisConfig, LightControllerConfig, MotionSafetyConfig, DeviceConfigs
+│   ├── Recipe/         CameraCaptureSettings, InspectionAlgorithmConfig, DefectClassificationConfig, StationRecipeConfigs
+│   └── Enums/          SearchMode
+├── Services/
+│   ├── Modules/
+│   │   └── ViewModelModule.cs   项目特定 ViewModel 注册
+│   ├── AppBootstrapper.cs       Autofac 容器构建 + 初始化/关闭
+│   └── ViewLocator.cs           View-ViewModel 约定定位
+├── ViewModels/
+│   ├── Items/          RecipeListItem, SnapshotItem, DiffItem, ValidationItem, AuditEntryItem, BackupItem, BatchModItem
+│   ├── MainWindowViewModel.cs
+│   ├── SystemConfigViewModel.cs
+│   ├── BaseConfigViewModel.cs
+│   ├── RecipeConfigViewModel.cs
+│   ├── SecurityViewModel.cs
+│   ├── AuditDiagnosticsViewModel.cs
+│   ├── EventBusBatchViewModel.cs
+│   └── FormatBootstrapperViewModel.cs
+└── Views/              对应 8 个 .axaml + .axaml.cs
+```

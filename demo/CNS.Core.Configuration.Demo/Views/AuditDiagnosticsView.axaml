@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CNS.Core.Configuration.Demo.ViewModels"
+             x:Class="CNS.Core.Configuration.Demo.Views.AuditDiagnosticsView"
+             x:DataType="vm:AuditDiagnosticsViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="12" Margin="16">
+            <TextBlock Text="审计追踪与诊断" FontSize="20" FontWeight="Bold" />
+            <TextBlock Text="审计追踪查询 + 健康报告 + 性能指标" Opacity="0.7" />
+
+            <!-- 记录审计 -->
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="记录审计条目" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="操作员:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding AuditOperatorId}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="操作:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AuditAction}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="描述:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AuditDescription}" />
+                    </Grid>
+                    <Button Content="记录审计条目" Command="{Binding RecordAuditCommand}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Audit Query -->
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="查询审计追踪" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="配方 ID:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding QueryRecipeId}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="操作员:" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding QueryOperatorId}" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="按配方" Command="{Binding QueryByRecipeCommand}" />
+                        <Button Content="按操作员" Command="{Binding QueryByOperatorCommand}" />
+                        <Button Content="最近 7 天" Command="{Binding QueryByTimeRangeCommand}" />
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding AuditEntries}" Height="150" IsReadOnly="True" AutoGenerateColumns="True" />
+                </StackPanel>
+            </Border>
+
+            <!-- Diagnostics -->
+            <Border Padding="16" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="诊断面板" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="健康报告" Command="{Binding RefreshHealthCommand}" />
+                        <Button Content="性能指标" Command="{Binding RefreshMetricsCommand}" />
+                        <Button Content="最近变更" Command="{Binding RefreshRecentChangesCommand}" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,*,*" Margin="0,4">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock Text="健康报告" FontWeight="SemiBold" FontSize="12" />
+                            <TextBox Text="{Binding HealthReport}" IsReadOnly="True" Height="100"
+                                     AcceptsReturn="True" FontFamily="Consolas" FontSize="11" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4" Margin="8,0">
+                            <TextBlock Text="性能指标" FontWeight="SemiBold" FontSize="12" />
+                            <TextBox Text="{Binding PerformanceMetrics}" IsReadOnly="True" Height="100"
+                                     AcceptsReturn="True" FontFamily="Consolas" FontSize="11" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4">
+                            <TextBlock Text="最近变更" FontWeight="SemiBold" FontSize="12" />
+                            <TextBox Text="{Binding RecentChanges}" IsReadOnly="True" Height="100"
+                                     AcceptsReturn="True" FontFamily="Consolas" FontSize="11" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding StatusText}" Opacity="0.7" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

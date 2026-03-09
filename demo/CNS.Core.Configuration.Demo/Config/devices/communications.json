@@ -1,0 +1,85 @@
+{
+  "defaultAssembly": "CNS.Core.Configuration.Demo",
+  "components": [
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig", "key": "TopCameraComm" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "IpAddress": "192.168.1.100", "Port": 5000, "TimeoutMs": 3000, "RetryCount": 3, "ProtocolType": "TCP", "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig", "key": "BottomCameraComm" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "IpAddress": "192.168.1.101", "Port": 5000, "TimeoutMs": 3000, "RetryCount": 3, "ProtocolType": "TCP", "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig", "key": "SideCameraComm" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "IpAddress": "192.168.1.102", "Port": 5000, "TimeoutMs": 3000, "RetryCount": 3, "ProtocolType": "TCP", "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig", "key": "TopLightComm" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "IpAddress": "192.168.1.110", "Port": 502, "TimeoutMs": 3000, "RetryCount": 3, "ProtocolType": "TCP", "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig", "key": "BottomLightComm" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "IpAddress": "192.168.1.111", "Port": 502, "TimeoutMs": 3000, "RetryCount": 3, "ProtocolType": "TCP", "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig", "key": "SideLightComm" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "IpAddress": "192.168.1.112", "Port": 502, "TimeoutMs": 3000, "RetryCount": 3, "ProtocolType": "TCP", "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig", "key": "MotionCtrlComm" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "IpAddress": "192.168.1.200", "Port": 8088, "TimeoutMs": 3000, "RetryCount": 3, "ProtocolType": "TCP", "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig", "key": "LinearDecoderComm" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "IpAddress": "192.168.1.210", "Port": 502, "TimeoutMs": 3000, "RetryCount": 3, "ProtocolType": "TCP", "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig", "key": "RotaryDecoderComm" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "IpAddress": "192.168.1.211", "Port": 502, "TimeoutMs": 3000, "RetryCount": 3, "ProtocolType": "TCP", "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig", "key": "MainPlcComm" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "IpAddress": "192.168.1.220", "Port": 4999, "TimeoutMs": 3000, "RetryCount": 3, "ProtocolType": "TCP", "Enabled": true }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "RecipeId": "aoi-standard-v1",
+    "DisplayName": "AOI标准版",
+    "Description": "通用标准检测配方：默认阈值与曝光，适用于常规缺陷检测场景",
+    "Version": "1.0",
+    "Category": "AOI产品",
+    "Tags": ["标准", "通用", "AOI"],
+    "CreatedAt": "2025-01-10T08:00:00Z",
+    "ModifiedAt": "2025-01-10T08:00:00Z",
+    "CreatedBy": "admin",
+    "ModifiedBy": "admin",
+    "IsDeleted": false,
+    "RelativePath": "AOI产品/AOI标准版.json"
+  },
+  {
+    "RecipeId": "aoi-highsens-v1",
+    "DisplayName": "AOI高灵敏度",
+    "Description": "高灵敏度检测配方：低阈值、高曝光 + HDR，用于检测微小缺陷（< 1 um）",
+    "Version": "1.0",
+    "Category": "AOI产品",
+    "Tags": ["高灵敏度", "HDR", "微缺陷", "AOI"],
+    "CreatedAt": "2025-01-10T08:00:00Z",
+    "ModifiedAt": "2025-01-10T08:00:00Z",
+    "CreatedBy": "engineer",
+    "ModifiedBy": "engineer",
+    "IsDeleted": false,
+    "RelativePath": "AOI产品/AOI高灵敏度.json"
+  },
+  {
+    "RecipeId": "aoi-lowpower-v1",
+    "DisplayName": "AOI低功耗",
+    "Description": "低功耗快速检测配方：大步长、低曝光，优先速度，适用于粗筛阶段",
+    "Version": "1.0",
+    "Category": "AOI产品",
+    "Tags": ["低功耗", "快速", "粗筛", "AOI"],
+    "CreatedAt": "2025-01-10T08:00:00Z",
+    "ModifiedAt": "2025-01-10T08:00:00Z",
+    "CreatedBy": "engineer",
+    "ModifiedBy": "engineer",
+    "IsDeleted": false,
+    "RelativePath": "AOI产品/AOI低功耗.json"
+  }
+]

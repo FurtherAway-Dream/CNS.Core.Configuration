@@ -1,0 +1,85 @@
+{
+  "defaultAssembly": "CNS.Core.Configuration.Demo",
+  "components": [
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "Axis_X", "AxisIndex": 0, "AxisName": "X", "AxisType": "Linear", "Speed": 200.0, "Acceleration": 800.0, "Deceleration": 800.0, "SoftLimitMin": -500.0, "SoftLimitMax": 500.0, "HomeOffset": 0.0, "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "Axis_Y", "AxisIndex": 1, "AxisName": "Y", "AxisType": "Linear", "Speed": 200.0, "Acceleration": 800.0, "Deceleration": 800.0, "SoftLimitMin": -500.0, "SoftLimitMax": 500.0, "HomeOffset": 0.0, "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "Axis_Z", "AxisIndex": 2, "AxisName": "Z", "AxisType": "Linear", "Speed": 100.0, "Acceleration": 500.0, "Deceleration": 500.0, "SoftLimitMin": -200.0, "SoftLimitMax": 200.0, "HomeOffset": 0.0, "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "Axis_R", "AxisIndex": 3, "AxisName": "R", "AxisType": "Rotary", "Speed": 50.0, "Acceleration": 300.0, "Deceleration": 300.0, "SoftLimitMin": -360.0, "SoftLimitMax": 360.0, "HomeOffset": 0.0, "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "Axis_4", "AxisIndex": 4, "AxisName": "A4", "AxisType": "Linear", "Speed": 100.0, "Acceleration": 500.0, "Deceleration": 500.0, "SoftLimitMin": -1000.0, "SoftLimitMax": 1000.0, "HomeOffset": 0.0, "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "Axis_5", "AxisIndex": 5, "AxisName": "A5", "AxisType": "Linear", "Speed": 100.0, "Acceleration": 500.0, "Deceleration": 500.0, "SoftLimitMin": -1000.0, "SoftLimitMax": 1000.0, "HomeOffset": 0.0, "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "Axis_6", "AxisIndex": 6, "AxisName": "A6", "AxisType": "Linear", "Speed": 100.0, "Acceleration": 500.0, "Deceleration": 500.0, "SoftLimitMin": -1000.0, "SoftLimitMax": 1000.0, "HomeOffset": 0.0, "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "Axis_7", "AxisIndex": 7, "AxisName": "A7", "AxisType": "Linear", "Speed": 100.0, "Acceleration": 500.0, "Deceleration": 500.0, "SoftLimitMin": -1000.0, "SoftLimitMax": 1000.0, "HomeOffset": 0.0, "Enabled": true }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "Axis_8", "AxisIndex": 8, "AxisName": "A8", "AxisType": "Linear", "Speed": 100.0, "Acceleration": 500.0, "Deceleration": 500.0, "SoftLimitMin": -1000.0, "SoftLimitMax": 1000.0, "HomeOffset": 0.0, "Enabled": false }
+    },
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.MotionAxisConfig" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "Axis_9", "AxisIndex": 9, "AxisName": "A9", "AxisType": "Linear", "Speed": 100.0, "Acceleration": 500.0, "Deceleration": 500.0, "SoftLimitMin": -1000.0, "SoftLimitMax": 1000.0, "HomeOffset": 0.0, "Enabled": false }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "defaultAssembly": "CNS.Core.Configuration.Demo",
+  "components": [
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.LightControllerConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration", "key": "BottomLight" },
+        { "type": "CNS.Core.Configuration.Abstractions.IDeviceConfig, CNS.Core.Configuration" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": {
+        "Name": "BottomLight",
+        "DeviceId": "LIGHT-BOT-001",
+        "Communication": {
+          "dependency": {
+            "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+            "key": "BottomLightComm"
+          }
+        }
+      },
+      "constructor": [
+        {
+          "param": "channels",
+          "array": [
+            { "type": "CNS.Core.Configuration.Demo.Models.Base.LightSourceChannel", "properties": { "ParentDeviceId": "LIGHT-BOT-001", "Name": "BotCh0", "ChannelIndex": 0, "Intensity": 255, "StrobeWidth": 400, "ColorType": "White", "Enabled": true } },
+            { "type": "CNS.Core.Configuration.Demo.Models.Base.LightSourceChannel", "properties": { "ParentDeviceId": "LIGHT-BOT-001", "Name": "BotCh1", "ChannelIndex": 1, "Intensity": 255, "StrobeWidth": 400, "ColorType": "White", "Enabled": true } },
+            { "type": "CNS.Core.Configuration.Demo.Models.Base.LightSourceChannel", "properties": { "ParentDeviceId": "LIGHT-BOT-001", "Name": "BotCh2", "ChannelIndex": 2, "Intensity": 200, "StrobeWidth": 500, "ColorType": "Red", "Enabled": true } },
+            { "type": "CNS.Core.Configuration.Demo.Models.Base.LightSourceChannel", "properties": { "ParentDeviceId": "LIGHT-BOT-001", "Name": "BotCh3", "ChannelIndex": 3, "Intensity": 200, "StrobeWidth": 500, "ColorType": "Red", "Enabled": true } },
+            { "type": "CNS.Core.Configuration.Demo.Models.Base.LightSourceChannel", "properties": { "ParentDeviceId": "LIGHT-BOT-001", "Name": "BotCh4", "ChannelIndex": 4, "Intensity": 180, "StrobeWidth": 600, "ColorType": "Green", "Enabled": true } },
+            { "type": "CNS.Core.Configuration.Demo.Models.Base.LightSourceChannel", "properties": { "ParentDeviceId": "LIGHT-BOT-001", "Name": "BotCh5", "ChannelIndex": 5, "Intensity": 180, "StrobeWidth": 600, "ColorType": "Green", "Enabled": true } },
+            { "type": "CNS.Core.Configuration.Demo.Models.Base.LightSourceChannel", "properties": { "ParentDeviceId": "LIGHT-BOT-001", "Name": "BotCh6", "ChannelIndex": 6, "Intensity": 128, "StrobeWidth": 500, "ColorType": "Blue", "Enabled": true } },
+            { "type": "CNS.Core.Configuration.Demo.Models.Base.LightSourceChannel", "properties": { "ParentDeviceId": "LIGHT-BOT-001", "Name": "BotCh7", "ChannelIndex": 7, "Intensity": 128, "StrobeWidth": 500, "ColorType": "Blue", "Enabled": false } }
+          ]
+        }
+      ]
+    }
+  ]
+}

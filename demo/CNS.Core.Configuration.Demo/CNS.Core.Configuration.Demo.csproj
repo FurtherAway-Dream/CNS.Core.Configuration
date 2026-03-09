@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>preview</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <OutputPath>..\..\Build\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.2.3" />
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.2.3" />
+    <PackageReference Include="Avalonia.ReactiveUI" Version="11.2.3" />
+    <PackageReference Include="bodong.Avalonia.PropertyGrid" Version="11.2.3.5" />
+    <PackageReference Include="DynamicData" Version="9.0.4" />
+    <PackageReference Include="Semi.Avalonia" Version="11.2.1.2" />
+    <PackageReference Include="Autofac" Version="8.2.0" />
+    <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="10.0.0" />
+    <PackageReference Include="Mapster" Version="7.4.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Config\devices\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Config\appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Config\recipes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CNS.Core.Configuration\CNS.Core.Configuration.csproj" />
+    <ProjectReference Include="..\..\src\CNS.Core.Configuration.Mvvm\CNS.Core.Configuration.Mvvm.csproj" />
+    <ProjectReference Include="..\..\src\CNS.Core.Configuration.Autofac\CNS.Core.Configuration.Autofac.csproj" />
+  </ItemGroup>
+
+  <!-- ═══ 构建依赖声明（解决 VS 增量构建检测）═══ -->
+  <ItemGroup>
+    <ProjectReference Include="$(SolutionDir)src\**\*.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <!-- ═══ 自动发现并复制所有库 DLL 到 Modules\ ═══ -->
+  <Target Name="CopyLibrariesToOutput" AfterTargets="Build">
+    <ItemGroup>
+      <!-- 跨解决方案路径 -->
+      <_LibCsproj Include="$(SolutionDir)..\Core\src\CNS.Mapster\CNS.Mapster.csproj" />
+    </ItemGroup>
+    <MSBuild Projects="@(_LibCsproj)" Targets="GetTargetPath" Properties="TargetFramework=$(TargetFramework)">
+      <Output TaskParameter="TargetOutputs" ItemName="_LibDlls" />
+    </MSBuild>
+    <MakeDir Directories="$(TargetDir)Modules" />
+    <Copy SourceFiles="@(_LibDlls)" DestinationFolder="$(TargetDir)Modules\" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

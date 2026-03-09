@@ -1,0 +1,37 @@
+[
+  {
+    "$type": "CNS.Core.Configuration.Demo.Models.Recipe.InspectionAlgorithmConfig, CNS.Core.Configuration.Demo",
+    "Name": "Inspection",
+    "Version": "1.0",
+    "Threshold": 0.5,
+    "MinDefectSize": 1.0,
+    "MaxDefectSize": 1000.0,
+    "SearchMode": 1,
+    "SearchStepX": 100,
+    "SearchStepY": 100,
+    "AlgorithmName": "PatternMatch",
+    "MatchScore": 0.85
+  },
+  {
+    "$type": "CNS.Core.Configuration.Demo.Models.Recipe.CameraCaptureSettings, CNS.Core.Configuration.Demo",
+    "Name": "CameraCapture",
+    "Version": "1.0",
+    "ExposureTime": 5000,
+    "Gain": 1.0,
+    "EnableHdr": false,
+    "HdrFrameCount": 3,
+    "WhiteBalanceR": 1.0,
+    "WhiteBalanceB": 1.0
+  },
+  {
+    "$type": "CNS.Core.Configuration.Demo.Models.Recipe.DefectClassificationConfig, CNS.Core.Configuration.Demo",
+    "Name": "DefectClass",
+    "Version": "1.0",
+    "ModelPath": "models/defect_v1.onnx",
+    "ModelVersion": "1.0.0",
+    "ConfidenceThreshold": 0.8,
+    "MaxClassCount": 10,
+    "EnableAutoClassify": true,
+    "FallbackClass": "Unknown"
+  }
+]

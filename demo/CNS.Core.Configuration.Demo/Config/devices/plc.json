@@ -1,0 +1,28 @@
+{
+  "defaultAssembly": "CNS.Core.Configuration.Demo",
+  "components": [
+    {
+      "type": "CNS.Core.Configuration.Demo.Models.Base.PlcCommunicationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Base.PlcCommunicationConfig" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration", "key": "MainPLC" },
+        { "type": "CNS.Core.Configuration.Abstractions.IDeviceConfig, CNS.Core.Configuration" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": {
+        "Name": "MainPLC",
+        "DeviceId": "PLC-001",
+        "PlcType": "Mitsubishi",
+        "HeartbeatIntervalMs": 1000,
+        "WatchdogEnabled": true,
+        "Communication": {
+          "dependency": {
+            "type": "CNS.Core.Configuration.Demo.Models.Base.CommunicationConfig",
+            "key": "MainPlcComm"
+          }
+        }
+      }
+    }
+  ]
+}

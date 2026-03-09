@@ -283,10 +283,27 @@ public sealed class ConfigurationBootstrapper : IConfigurationBootstrapper
         if (_configureContainer == null)
             return;
 
-        foreach (var section in _configureContainer.Sections.Where(static s => s is IBaseConfigure))
+        var allSections = _configureContainer.Sections.ToList();
+
+        // 收集所有 Composite 已包含的子项 Key，避免子项被重复注册到顶层
+        var childKeys = new HashSet<Guid>();
+        foreach (var composite in allSections.OfType<ICompositeConfigure>())
+            CollectChildKeysRecursive(composite, childKeys);
+
+        foreach (var section in allSections.Where(s => s is IBaseConfigure && !childKeys.Contains(s.Key)))
             _baseConfig.Register(section);
 
-        foreach (var section in _configureContainer.Sections.Where(static s => s is IRecipeConfigure))
+        foreach (var section in allSections.Where(s => s is IRecipeConfigure && !childKeys.Contains(s.Key)))
             _recipeConfig.Register(section);
+    }
+
+    private static void CollectChildKeysRecursive(ICompositeConfigure composite, HashSet<Guid> keys)
+    {
+        foreach (var child in composite.GetItems())
+        {
+            keys.Add(child.Key);
+            if (child is ICompositeConfigure nested)
+                CollectChildKeysRecursive(nested, keys);
+        }
     }
 }

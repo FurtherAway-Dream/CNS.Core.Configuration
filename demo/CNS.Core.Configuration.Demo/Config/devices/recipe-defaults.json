@@ -1,0 +1,44 @@
+{
+  // 默认程序集：type 不带 ", AssemblyName" 后缀时，从此程序集查找类型
+  "defaultAssembly": "CNS.Core.Configuration.Demo",
+  "components": [
+    {
+      // 实现类型：检测算法配置（Recipe 级别，随产品/配方切换）
+      "type": "CNS.Core.Configuration.Demo.Models.Recipe.InspectionAlgorithmConfig",
+      "services": [
+        // 按具体类型解析（等价 .AsSelf()）
+        { "type": "CNS.Core.Configuration.Demo.Models.Recipe.InspectionAlgorithmConfig" },
+        // 按接口解析，ConfigureContainerPopulator 通过 IEnumerable<IConfigure> 收集
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
+        // 按接口 + 命名键解析（等价 .Keyed<IConfigure>("Inspection")）
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration", "key": "Inspection" }
+      ],
+      // 生命周期：单例
+      "instanceScope": "single-instance",
+      // 属性注入：配置节标识名
+      "properties": { "Name": "Inspection" }
+    },
+    {
+      // 实现类型：相机采集设置（Recipe 级别）
+      "type": "CNS.Core.Configuration.Demo.Models.Recipe.CameraCaptureSettings",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Recipe.CameraCaptureSettings" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration", "key": "CameraCapture" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "CameraCapture" }
+    },
+    {
+      // 实现类型：缺陷分类配置（Recipe 级别）
+      "type": "CNS.Core.Configuration.Demo.Models.Recipe.DefectClassificationConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Recipe.DefectClassificationConfig" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration", "key": "DefectClass" }
+      ],
+      "instanceScope": "single-instance",
+      "properties": { "Name": "DefectClass" }
+    }
+  ]
+}
