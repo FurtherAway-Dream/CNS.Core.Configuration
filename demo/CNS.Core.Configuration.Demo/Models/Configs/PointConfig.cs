@@ -137,6 +137,16 @@ namespace CNS.Core.Configuration.Demo.Models.Configs {
             return IdentityGenerator.Create<PointConfig>(Index);
         }
 
+        // 引用相等：同 Index 的 PointConfig 可能分布在不同父 Composite（如 Station1PointsConfig vs MovablePointsConfig）。
+        // Avalonia TreeView.SelectedItem 和 ReactiveUI RaiseAndSetIfChanged 用 Equals 判断是否变更；
+        // 若使用 Key-based Equals，切换到同 Index 的不同 PointConfig 时 UI 不刷新。
+        // ByMatchKey 在 MapCompositeItems 中直接用 item.Key 匹配，不依赖 Equals，此 override 不影响配方加载。
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => ReferenceEquals(this, obj);
+        /// <inheritdoc/>
+        public override int GetHashCode() =>
+            System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+
         // ── 扩展属性（多类型演示）──────────────────────────────────────────
 
         private string _pointName = string.Empty;

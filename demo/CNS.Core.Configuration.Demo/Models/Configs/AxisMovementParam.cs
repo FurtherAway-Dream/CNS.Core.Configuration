@@ -79,5 +79,15 @@ namespace CNS.Core.Configuration.Demo.Models.Configs {
         /// <summary>按轴号生成唯一 Key，确保同一 PointConfig 中多轴可被 ByMatchKey 正确匹配</summary>
         protected override Guid CreateKeyIdentity() => IdentityGenerator.Create<AxisMovementParam>(Index);
 
+        // 引用相等：同 Index 的轴（如 X=0）分布在多个 PointConfig 中，Key 值相同。
+        // Avalonia TreeView.SelectedItem 和 ReactiveUI RaiseAndSetIfChanged 用 Equals 判断变更；
+        // Key-based Equals 会使切换到不同 PointConfig 的同名轴时 UI 不刷新（"所有 X 轴是同一对象"）。
+        // MapCompositeItems 直接用 item.Key 做 ByMatchKey 匹配，不依赖 Equals，此 override 安全。
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => ReferenceEquals(this, obj);
+        /// <inheritdoc/>
+        public override int GetHashCode() =>
+            System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+
     }
 }
