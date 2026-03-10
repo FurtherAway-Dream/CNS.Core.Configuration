@@ -2,15 +2,12 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <LangVersion>preview</LangVersion>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-    <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <!-- LangVersion/Nullable/ImplicitUsings/AllowUnsafeBlocks/TreatWarningsAsErrors/
+         GenerateDocumentationFile 均继承自 Directory.Build.props -->
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <OutputPath>..\..\Build\</OutputPath>
+    <!-- BuildOutputDir 定义于解决方案根 Directory.Build.props，深度无关 -->
+    <OutputPath>$(BuildOutputDir)</OutputPath>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.2.3" />
@@ -43,13 +40,6 @@
   <ItemGroup>
     <ProjectReference Include="$(SolutionDir)src\**\*.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
-  <ItemGroup>
-    <AvaloniaXaml Remove="Build\**" />
-    <Compile Remove="Build\**" />
-    <EmbeddedResource Remove="Build\**" />
-    <None Remove="Build\**" />
-  </ItemGroup>
-
   <!-- ═══ 自动发现并复制所有库 DLL 到 Modules\ ═══ -->
   <Target Name="CopyLibrariesToOutput" AfterTargets="Build">
     <ItemGroup>

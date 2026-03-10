@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <!-- 构建输出目录：固定在本文件所在目录（sln 根）的 Build\ 子目录。
+         使用 MSBuildThisFileDirectory 确保深度无关，无论 EXE 项目嵌套多深都正确解析。
+         禁止在各 .csproj 中硬编码 ..\..\Build\ 等相对路径。 -->
+    <BuildOutputDir>$(MSBuildThisFileDirectory)Build\</BuildOutputDir>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- 统一语言与编译器设置，所有项目继承，无需在各 .csproj 中重复声明 -->
+    <LangVersion>preview</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <!-- 仅 CNS.* 命名空间项目强制警告为错误和生成 XML 文档；
+         Chase.Core.* 为遗留项目，有预先存在的依赖缺失，不受此约束 -->
+    <TreatWarningsAsErrors Condition="$(MSBuildProjectName.StartsWith('CNS'))">True</TreatWarningsAsErrors>
+    <GenerateDocumentationFile Condition="$(MSBuildProjectName.StartsWith('CNS'))">True</GenerateDocumentationFile>
+    <!-- BuiltInComInteropSupport 仅适用于 EXE/WinExe 项目，在各 EXE .csproj 中单独声明 -->
+  </PropertyGroup>
+</Project>
