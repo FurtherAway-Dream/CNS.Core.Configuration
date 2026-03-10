@@ -18,7 +18,7 @@ public enum CollectionMapStrategy
 }
 
 /// <summary>集合映射特性</summary>
-[AttributeUsage(AttributeTargets.Property)]
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Property)]
 public sealed class CollectionMapAttribute : Attribute
 {
     /// <summary>集合映射策略</summary>

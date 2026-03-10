@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
+using System.Reflection;
 using CNS.Core.Abstractions;
 using CNS.Core.Configuration.Abstractions;
 using CNS.Core.Configuration.Models;
+using CNS.Core.Configuration.Models.Attributes;
 using CNS.Core.Configuration.Serialization;
 using CNS.Core.Result;
 using Microsoft.Extensions.Logging;
@@ -171,6 +173,19 @@ public abstract class ConfigurationStoreBase : IConfigurationStore
 
     private void MapCompositeItems(ICompositeConfigure sourceComposite, ICompositeConfigure destinationComposite)
     {
+        // Replace 策略：整体清空后克隆源集合
+        var strategy = sourceComposite.GetType().GetCustomAttribute<CollectionMapAttribute>()?.Strategy;
+        if (strategy == CollectionMapStrategy.Replace)
+        {
+            destinationComposite.ClearItems();
+            foreach (var sourceItem in sourceComposite.GetItems())
+            {
+                var cloned = (sourceItem as Base.ConfigureBase)?.Clone() ?? sourceItem;
+                destinationComposite.AddItem(cloned);
+            }
+            return;
+        }
+
         var sourceItems = sourceComposite.GetItems().ToList();
         var destinationItems = destinationComposite.GetItems().ToList();
 

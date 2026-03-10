@@ -2,6 +2,94 @@
   // 默认程序集：type 不带 ", AssemblyName" 后缀时，从此程序集查找类型
   "defaultAssembly": "CNS.Core.Configuration.Demo",
   "components": [
+    // ─── 叶子层：轴参数点位集合（先于 Station 注册，作为 Station 构造参数） ───
+    {
+      // 工站1固定示教点集合（Replace 策略，切换配方时整体替换）
+      "type": "CNS.Core.Configuration.Demo.Models.Configs.Station1PointsConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Configs.Station1PointsConfig" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" }
+      ],
+      "instanceScope": "single-instance"
+    },
+    {
+      // 工站1移动点位集合（ByMatchKey 策略，切换配方时按 Key 匹配更新）
+      "type": "CNS.Core.Configuration.Demo.Models.Configs.MovablePointsConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Configs.MovablePointsConfig" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" }
+      ],
+      "instanceScope": "single-instance"
+    },
+    {
+      // 工站2移动点位集合（ByMatchKey 策略）
+      "type": "CNS.Core.Configuration.Demo.Models.Configs.Station2MovablePointsConfig",
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Configs.Station2MovablePointsConfig" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" }
+      ],
+      "instanceScope": "single-instance"
+    },
+
+    // ─── 工站层：组合配置（依赖上方点位集合） ───
+    {
+      // 工站1配方容器（组合，包含 Station1PointsConfig + MovablePointsConfig）
+      "type": "CNS.Core.Configuration.Demo.Models.Recipe.Station1Configs",
+      "constructor": [
+        {
+          "param": "pointsConfig",
+          "dependency": { "type": "CNS.Core.Configuration.Demo.Models.Configs.Station1PointsConfig" }
+        },
+        {
+          "param": "movablePoints",
+          "dependency": { "type": "CNS.Core.Configuration.Demo.Models.Configs.MovablePointsConfig" }
+        }
+      ],
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Recipe.Station1Configs" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
+        { "type": "CNS.Core.Configuration.Demo.Models.Recipe.IStationRecipeConfig, CNS.Core.Configuration.Demo" }
+      ],
+      "instanceScope": "single-instance"
+    },
+    {
+      // 工站2配方容器（组合，包含 Station2MovablePointsConfig）
+      "type": "CNS.Core.Configuration.Demo.Models.Recipe.Station2Configs",
+      "constructor": [
+        {
+          "param": "movablePoints",
+          "dependency": { "type": "CNS.Core.Configuration.Demo.Models.Configs.Station2MovablePointsConfig" }
+        }
+      ],
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Recipe.Station2Configs" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
+        { "type": "CNS.Core.Configuration.Demo.Models.Recipe.IStationRecipeConfig, CNS.Core.Configuration.Demo" }
+      ],
+      "instanceScope": "single-instance"
+    },
+
+    // ─── 项目层：顶层组合（依赖所有工站） ───
+    {
+      // 项目配方配置（顶层组合，包含所有工站配置）
+      "type": "CNS.Core.Configuration.Demo.Models.Recipe.ProjectRecipeConfigs",
+      "constructor": [
+        {
+          "param": "configs",
+          "array": [
+            { "dependency": { "type": "CNS.Core.Configuration.Demo.Models.Recipe.Station1Configs" } },
+            { "dependency": { "type": "CNS.Core.Configuration.Demo.Models.Recipe.Station2Configs" } }
+          ]
+        }
+      ],
+      "services": [
+        { "type": "CNS.Core.Configuration.Demo.Models.Recipe.ProjectRecipeConfigs" },
+        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" }
+      ],
+      "instanceScope": "single-instance"
+    },
+
+    // ─── 独立 Recipe 叶子配置（不属于任何工站组合） ───
     {
       // 实现类型：检测算法配置（Recipe 级别，随产品/配方切换）
       "type": "CNS.Core.Configuration.Demo.Models.Recipe.InspectionAlgorithmConfig",
@@ -42,3 +130,4 @@
     }
   ]
 }
+

@@ -43,6 +43,12 @@
   <ItemGroup>
     <ProjectReference Include="$(SolutionDir)src\**\*.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
+  <ItemGroup>
+    <AvaloniaXaml Remove="Build\**" />
+    <Compile Remove="Build\**" />
+    <EmbeddedResource Remove="Build\**" />
+    <None Remove="Build\**" />
+  </ItemGroup>
 
   <!-- ═══ 自动发现并复制所有库 DLL 到 Modules\ ═══ -->
   <Target Name="CopyLibrariesToOutput" AfterTargets="Build">

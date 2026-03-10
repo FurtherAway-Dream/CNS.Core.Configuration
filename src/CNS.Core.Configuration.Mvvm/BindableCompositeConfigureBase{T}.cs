@@ -29,10 +29,21 @@ public abstract class BindableCompositeConfigureBase<T> : ViewModelBindableBase,
     [Browsable(false)]
     public ObservableCollection<T> Children { get; } = new();
 
+
     /// <summary>初始化可绑定组合配置</summary>
     protected BindableCompositeConfigureBase()
     {
         _name = GetType().Name;
+    }
+
+    /// <summary>
+    /// 初始化可绑定组合配置
+    /// </summary>
+    /// <param name="items">配置列表</param>
+    protected BindableCompositeConfigureBase(IEnumerable<T> items):this() {
+        foreach (var item in items) {
+            this.AddItem(item);
+        }
     }
 
     /// <summary>配置节唯一标识</summary>
@@ -61,7 +72,7 @@ public abstract class BindableCompositeConfigureBase<T> : ViewModelBindableBase,
     protected void InvalidateKey() => _key = Guid.Empty;
 
     /// <summary>配置节名称</summary>
-    public string Name
+    public virtual string Name
     {
         get => _name;
         set { if (SetProperty(ref _name, value)) _isDirty = true; }
@@ -80,6 +91,22 @@ public abstract class BindableCompositeConfigureBase<T> : ViewModelBindableBase,
 
     /// <summary>获取所有子项</summary>
     public IReadOnlyList<IConfigure> GetItems() => Children.Cast<IConfigure>().ToList();
+
+    /// <summary>
+    /// 设置属性并自动标脏
+    /// </summary>
+    protected bool SetConfigProperty<L>(ref L storage, L value, [CallerMemberName] string? propertyName = null) {
+        var oldValue = storage;
+        if (!SetProperty(ref storage, value, propertyName))
+            return false;
+
+        _isDirty = true;
+        OnPropertyChanged(propertyName, oldValue, value);
+        return true;
+    }
+
+    /// <summary>属性变更后回调（子类可重写以集成事件总线/UndoRedo）</summary>
+    protected virtual void OnPropertyChanged<L>(string? propertyName, L oldValue, L newValue) { }
 
     /// <summary>添加子项</summary>
     public void AddItem(IConfigure item)
