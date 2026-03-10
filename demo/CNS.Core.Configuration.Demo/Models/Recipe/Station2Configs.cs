@@ -31,6 +31,9 @@ namespace CNS.Core.Configuration.Demo.Models.Recipe {
         public Station2MovablePointsConfig? MovablePoints =>
             Children.OfType<Station2MovablePointsConfig>().FirstOrDefault();
 
+        /// <summary>无参构造函数（供 JSON 反序列化创建源模板实例，子节点由 $items 反序列后经 AddItem 注入）</summary>
+        public Station2Configs() : base() { }
+
         /// <summary>构造函数（供 DI 注入子配置，保持指针稳定）</summary>
         public Station2Configs(Station2MovablePointsConfig movablePoints)
             : base(new IRecipeConfigure[] { movablePoints }) { }
