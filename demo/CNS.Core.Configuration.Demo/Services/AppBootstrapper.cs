@@ -61,6 +61,9 @@ public sealed class AppBootstrapper
         if (!result.IsSuccess)
             throw new InvalidOperationException($"配置初始化失败: {result.Message}");
 
+        // 植入 Demo 测试数据（集合为空时生效，不覆盖已保存数据）
+        DemoDataSeeder.Seed(c);
+
         // 标记基线快照
         var snapshotService = c.Resolve<ConfigSnapshotService>();
         snapshotService.MarkSaved();

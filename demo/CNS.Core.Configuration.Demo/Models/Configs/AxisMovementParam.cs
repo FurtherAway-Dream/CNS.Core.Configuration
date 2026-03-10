@@ -1,4 +1,5 @@
-﻿using CNS.Core.Result;
+﻿using CNS.Core.Identity;
+using CNS.Core.Result;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
@@ -27,7 +28,13 @@ namespace CNS.Core.Configuration.Demo.Models.Configs {
         private short _index;
         /// <inheritdoc/>
         [Display(Name = "轴号"), Browsable(false)]
-        public short Index { get => _index; set => SetConfigProperty(ref _index, value); }
+        public short Index {
+            get => _index;
+            set {
+                if (SetConfigProperty(ref _index, value))
+                    InvalidateKey();
+            }
+        }
 
         private byte _deviceId;
         /// <inheritdoc/>
@@ -68,6 +75,9 @@ namespace CNS.Core.Configuration.Demo.Models.Configs {
         public override string ToString() {
             return Name + "常规运动参数";
         }
+
+        /// <summary>按轴号生成唯一 Key，确保同一 PointConfig 中多轴可被 ByMatchKey 正确匹配</summary>
+        protected override Guid CreateKeyIdentity() => IdentityGenerator.Create<AxisMovementParam>(Index);
 
     }
 }

@@ -1,4 +1,5 @@
-﻿using CNS.Core.Configuration.Models.Attributes;
+﻿using CNS.Core.Configuration.Demo.Models.Enums;
+using CNS.Core.Configuration.Models.Attributes;
 using CNS.Core.Configuration.Mvvm;
 using CNS.Core.Identity;
 using System.ComponentModel;
@@ -135,5 +136,27 @@ namespace CNS.Core.Configuration.Demo.Models.Configs {
         protected override Guid CreateKeyIdentity() {
             return IdentityGenerator.Create<PointConfig>(Index);
         }
+
+        // ── 扩展属性（多类型演示）──────────────────────────────────────────
+
+        private string _pointName = string.Empty;
+        /// <summary>点位名称（string 类型演示）</summary>
+        [Display(Name = "点位名称", Description = "点位的业务名称，如 取料点/放料点")]
+        public string PointName { get => _pointName; set => SetConfigProperty(ref _pointName, value); }
+
+        private MotionType _motionType = MotionType.Absolute;
+        /// <summary>运动类型（enum 类型演示）</summary>
+        [Display(Name = "运动类型", Description = "绝对/相对/增量坐标")]
+        public MotionType MotionType { get => _motionType; set => SetConfigProperty(ref _motionType, value); }
+
+        private float _loadWeight;
+        /// <summary>负载重量，kg（float 类型演示）</summary>
+        [Display(Name = "负载重量(kg)", Description = "末端执行器负载质量，影响动力学参数")]
+        public float LoadWeight { get => _loadWeight; set => SetConfigProperty(ref _loadWeight, value); }
+
+        private long _pulseEquivalent;
+        /// <summary>脉冲当量，pulse/mm（long 类型演示）</summary>
+        [Display(Name = "脉冲当量(pulse/mm)", Description = "每毫米对应的编码器脉冲数")]
+        public long PulseEquivalent { get => _pulseEquivalent; set => SetConfigProperty(ref _pulseEquivalent, value); }
     }
 }

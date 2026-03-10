@@ -38,7 +38,8 @@
 
   <!-- ═══ 构建依赖声明（解决 VS 增量构建检测）═══ -->
   <ItemGroup>
-    <ProjectReference Include="$(SolutionDir)src\**\*.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <!-- 仅声明 CNS.* 项目依赖，排除 Chase.Core.* 遗留项目（有预先存在的编译错误） -->
+    <ProjectReference Include="$(SolutionDir)src\CNS.*\*.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
   <!-- ═══ 自动发现并复制所有库 DLL 到 Modules\ ═══ -->
   <Target Name="CopyLibrariesToOutput" AfterTargets="Build">
