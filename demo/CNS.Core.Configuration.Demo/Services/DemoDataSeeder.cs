@@ -132,12 +132,13 @@ public static class DemoDataSeeder
     {
         var p = new PointConfig
         {
-            Index          = index,
-            PointName      = pointName,
-            MotionType     = motionType,
-            LoadWeight     = loadWeight,
+            Index           = index,
+            Name            = pointName,
+            PointName       = pointName,
+            MotionType      = motionType,
+            LoadWeight      = loadWeight,
             PulseEquivalent = pulse,
-            Enabled        = true
+            Enabled         = true
         };
         foreach (var axis in axes)
             p.AddItem(axis);

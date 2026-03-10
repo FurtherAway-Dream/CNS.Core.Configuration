@@ -3,12 +3,16 @@
   "defaultAssembly": "CNS.Core.Configuration.Demo",
   "components": [
     // ─── 叶子层：轴参数点位集合（先于 Station 注册，作为 Station 构造参数） ───
+    // ⚠️ 这些子 Composite 不能注册为 IConfigure：
+    //    ConfigureContainerPopulator 会把所有 IConfigure 注入 ConfigurationStore._sections（顶层）。
+    //    若子 Composite 同时出现在顶层列表 AND 父 Composite.Children，TreeView 会渲染同一对象引用两次，
+    //    导致 Avalonia 容器追踪混乱（"所有节点是同一对象"）。
+    //    只注册为具体类型（.AsSelf()）即可：DI 可按具体类型解析，但不参与 IConfigure 枚举。
     {
       // 工站1固定示教点集合（Replace 策略，切换配方时整体替换）
       "type": "CNS.Core.Configuration.Demo.Models.Configs.Station1PointsConfig",
       "services": [
-        { "type": "CNS.Core.Configuration.Demo.Models.Configs.Station1PointsConfig" },
-        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" }
+        { "type": "CNS.Core.Configuration.Demo.Models.Configs.Station1PointsConfig" }
       ],
       "instanceScope": "single-instance"
     },
@@ -16,8 +20,7 @@
       // 工站1移动点位集合（ByMatchKey 策略，切换配方时按 Key 匹配更新）
       "type": "CNS.Core.Configuration.Demo.Models.Configs.MovablePointsConfig",
       "services": [
-        { "type": "CNS.Core.Configuration.Demo.Models.Configs.MovablePointsConfig" },
-        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" }
+        { "type": "CNS.Core.Configuration.Demo.Models.Configs.MovablePointsConfig" }
       ],
       "instanceScope": "single-instance"
     },
@@ -25,13 +28,14 @@
       // 工站2移动点位集合（ByMatchKey 策略）
       "type": "CNS.Core.Configuration.Demo.Models.Configs.Station2MovablePointsConfig",
       "services": [
-        { "type": "CNS.Core.Configuration.Demo.Models.Configs.Station2MovablePointsConfig" },
-        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" }
+        { "type": "CNS.Core.Configuration.Demo.Models.Configs.Station2MovablePointsConfig" }
       ],
       "instanceScope": "single-instance"
     },
 
     // ─── 工站层：组合配置（依赖上方点位集合） ───
+    // ⚠️ 同上：Station1Configs / Station2Configs 是 ProjectRecipeConfigs 的 Children，
+    //    不能同时注册为顶层 IConfigure，只注册具体类型 + IStationRecipeConfig。
     {
       // 工站1配方容器（组合，包含 Station1PointsConfig + MovablePointsConfig）
       "type": "CNS.Core.Configuration.Demo.Models.Recipe.Station1Configs",
@@ -47,7 +51,6 @@
       ],
       "services": [
         { "type": "CNS.Core.Configuration.Demo.Models.Recipe.Station1Configs" },
-        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
         { "type": "CNS.Core.Configuration.Demo.Models.Recipe.IStationRecipeConfig, CNS.Core.Configuration.Demo" }
       ],
       "instanceScope": "single-instance"
@@ -63,7 +66,6 @@
       ],
       "services": [
         { "type": "CNS.Core.Configuration.Demo.Models.Recipe.Station2Configs" },
-        { "type": "CNS.Core.Configuration.Abstractions.IConfigure, CNS.Core.Configuration" },
         { "type": "CNS.Core.Configuration.Demo.Models.Recipe.IStationRecipeConfig, CNS.Core.Configuration.Demo" }
       ],
       "instanceScope": "single-instance"
