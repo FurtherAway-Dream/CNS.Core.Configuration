@@ -114,7 +114,7 @@
                 </Border>
 
                 <!-- 参数修改历史 -->
-                <Expander Grid.Row="1" Header="参数修改历史" Margin="0,8,0,0" IsExpanded="True">
+                <Expander Grid.Row="1" Header="{Binding HistoryTitle}" Margin="0,8,0,0" IsExpanded="True">
                     <Border Padding="12" CornerRadius="8" Background="{DynamicResource SemiColorFillQuaternary}">
                         <DataGrid ItemsSource="{Binding HistoryEntries}" AutoGenerateColumns="False"
                                   CanUserSortColumns="True" IsReadOnly="True" MaxHeight="160">

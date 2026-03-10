@@ -5,6 +5,7 @@ using CNS.Core.Configuration.Abstractions;
 using CNS.Core.Configuration.Audit;
 using CNS.Core.Configuration.Base;
 using CNS.Core.Configuration.ChangeDetection;
+using CNS.Core.Configuration.Demo.Services;
 using CNS.Core.Configuration.Demo.ViewModels.Items;
 using CNS.Core.Configuration.Models;
 using CNS.Core.Configuration.Recipe;
@@ -24,6 +25,7 @@ public class RecipeConfigViewModel : ReactiveObject
     private readonly IRecipeConfiguration _recipeConfiguration;
     private readonly FileAuditTrailService? _auditTrail;
     private readonly ConfigUndoRedoService _undoRedo;
+    private readonly IFileDialogService _fileDialog;
 
     private string _newRecipeName = "Recipe_001";
     private string _newRecipeDescription = string.Empty;
@@ -45,6 +47,7 @@ public class RecipeConfigViewModel : ReactiveObject
         IRecipeConfiguration recipeConfiguration,
         ConfigurationPathOptions pathOptions,
         ConfigUndoRedoService undoRedo,
+        IFileDialogService fileDialog,
         FileAuditTrailService? auditTrail = null)
     {
         _recipeLibrary = recipeLibrary;
@@ -52,6 +55,7 @@ public class RecipeConfigViewModel : ReactiveObject
         _recipeConfiguration = recipeConfiguration;
         _pathOptions = pathOptions;
         _undoRedo = undoRedo;
+        _fileDialog = fileDialog;
         _auditTrail = auditTrail;
 
         var canUndoObs = this.WhenAnyValue(x => x.CanUndo);
@@ -70,6 +74,10 @@ public class RecipeConfigViewModel : ReactiveObject
         RefreshListCommand = ReactiveCommand.Create(OnRefreshList);
         UndoCommand = ReactiveCommand.Create(OnUndo, canUndoObs);
         RedoCommand = ReactiveCommand.Create(OnRedo, canRedoObs);
+
+        // 切换配方时自动刷新修改历史（仅当前配方）
+        this.WhenAnyValue(x => x.SelectedRecipe)
+            .Subscribe(recipe => { _ = LoadHistoryForCurrentRecipeAsync(); });
 
         RefreshRecipeList();
         RebuildRecipeTree();
@@ -196,6 +204,11 @@ public class RecipeConfigViewModel : ReactiveObject
     /// <summary>参数修改历史条目。</summary>
     public ObservableCollection<HistoryItem> HistoryEntries { get; } = new();
 
+    /// <summary>历史面板标题（显示当前配方名称）。</summary>
+    public string HistoryTitle => SelectedRecipe == null
+        ? "参数修改历史（请先选择配方）"
+        : $"参数修改历史 — {SelectedRecipe.DisplayName}";
+
     /// <summary>当前选中树节点。</summary>
     public IConfigure? SelectedSection
     {
@@ -321,11 +334,17 @@ public class RecipeConfigViewModel : ReactiveObject
         if (SelectedRecipe == null) { StatusText = "未选择配方"; return; }
         try
         {
-            var targetPath = Path.Combine(
+            var defaultName = $"{SelectedRecipe.DisplayName}.json";
+            var path = await _fileDialog.PickSaveFileAsync(
+                defaultName,
                 _pathOptions.RecipePath,
-                $"export_{SelectedRecipe.RecipeId}.json");
-            var result = await _recipeLibrary.ExportAsync(SelectedRecipe.RecipeId, targetPath);
-            StatusText = result.IsSuccess ? $"已导出至: {targetPath}" : $"导出失败: {result.Message}";
+                "JSON 配方文件",
+                "json");
+
+            if (path == null) { StatusText = "已取消导出"; return; }
+
+            var result = await _recipeLibrary.ExportAsync(SelectedRecipe.RecipeId, path);
+            StatusText = result.IsSuccess ? $"已导出至: {path}" : $"导出失败: {result.Message}";
         }
         catch (Exception ex)
         {
@@ -385,28 +404,17 @@ public class RecipeConfigViewModel : ReactiveObject
     {
         try
         {
-            var importDir = Path.Combine(_pathOptions.RecipePath, "import");
-            if (!Directory.Exists(importDir))
-            {
-                StatusText = $"导入目录不存在: {importDir}";
-                return;
-            }
+            var path = await _fileDialog.PickOpenFileAsync(
+                _pathOptions.RecipePath,
+                "JSON 配方文件",
+                "json");
 
-            var jsonFiles = Directory.GetFiles(importDir, "*.json");
-            if (jsonFiles.Length == 0)
-            {
-                StatusText = "导入目录中无 JSON 文件";
-                return;
-            }
+            if (path == null) { StatusText = "已取消导入"; return; }
 
-            var importCount = 0;
-            foreach (var file in jsonFiles)
-            {
-                var result = await _recipeLibrary.ImportAsync(file);
-                if (result.IsSuccess) importCount++;
-            }
-
-            StatusText = $"已导入 {importCount}/{jsonFiles.Length} 个配方";
+            var result = await _recipeLibrary.ImportAsync(path);
+            StatusText = result.IsSuccess
+                ? $"已导入配方: {Path.GetFileName(path)}"
+                : $"导入失败: {result.Message}";
             RefreshRecipeList();
         }
         catch (Exception ex)
@@ -443,9 +451,15 @@ public class RecipeConfigViewModel : ReactiveObject
         }
     }
 
-    private async Task OnViewHistoryAsync()
+    private async Task OnViewHistoryAsync() => await LoadHistoryForCurrentRecipeAsync();
+
+    /// <summary>加载当前选中配方的修改历史（切换配方时自动调用）。</summary>
+    private async Task LoadHistoryForCurrentRecipeAsync()
     {
         HistoryEntries.Clear();
+        this.RaisePropertyChanged(nameof(HistoryTitle));
+
+        if (SelectedRecipe == null) return;
 
         if (_auditTrail == null)
         {
@@ -455,12 +469,7 @@ public class RecipeConfigViewModel : ReactiveObject
 
         try
         {
-            var recipeId = SelectedRecipe?.RecipeId;
-            var queryResult = string.IsNullOrEmpty(recipeId)
-                ? await _auditTrail.QueryByTimeRangeAsync(
-                    DateTime.UtcNow.AddDays(-30), DateTime.UtcNow)
-                : await _auditTrail.QueryByRecipeAsync(recipeId);
-
+            var queryResult = await _auditTrail.QueryByRecipeAsync(SelectedRecipe.RecipeId);
             if (!queryResult.IsSuccess)
             {
                 StatusText = $"查询失败: {queryResult.Message}";
@@ -469,8 +478,6 @@ public class RecipeConfigViewModel : ReactiveObject
 
             foreach (var entry in queryResult.Content.OrderByDescending(e => e.Timestamp))
                 HistoryEntries.Add(HistoryItem.FromAuditEntry(entry));
-
-            StatusText = $"已加载 {HistoryEntries.Count} 条历史记录";
         }
         catch (Exception ex)
         {

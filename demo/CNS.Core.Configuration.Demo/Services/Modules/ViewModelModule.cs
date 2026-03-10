@@ -4,7 +4,6 @@ using CNS.Core.Configuration.Demo.Models.Base;
 using CNS.Core.Configuration.Demo.Services;
 using CNS.Core.Configuration.Demo.ViewModels;
 using CNS.Core.Configuration.Tree;
-
 namespace CNS.Core.Configuration.Demo.Services.Modules;
 
 /// <summary>
@@ -21,6 +20,8 @@ public sealed class ViewModelModule : Module
             .As<IConfigure>()
             .Keyed<IConfigure>("DeviceConfigs")
             .SingleInstance();
+
+        builder.RegisterType<AvaloniaFileDialogService>().As<IFileDialogService>().SingleInstance();
 
         builder.RegisterType<MainWindowViewModel>().AsSelf().SingleInstance();
         builder.RegisterType<ReflectionPropertyGridBuilder>().AsSelf().SingleInstance();
